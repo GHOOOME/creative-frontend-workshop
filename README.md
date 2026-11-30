@@ -23,6 +23,10 @@ The [Living Particles example](examples/living-particles.html) uses a 4.5-second
 
 Use it for creative frontend implementation: scroll choreography, SVG motion, particles, and WebGL. It does not require a specific frontend framework.
 
+## Playground
+
+Open the [Playground](examples/playground/index.html) locally to browse interactive studies. The featured exhibit, **Into the Bamboo Forest**, uses a first-person camera, instanced bamboo, and vertex shaders. The gallery loads only a still poster; the 3D scene starts on its own page when opened. The exhibit itself is in Chinese.
+
 ## What's inside
 
 | Guide | Use it for |

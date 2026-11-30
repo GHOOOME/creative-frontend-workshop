@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141610">
+<title>Playground · 前端创意工坊</title>
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<header class="site-head frame">
+  <a class="brand" href="index.html" aria-label="Playground 首页"><span class="mark" aria-hidden="true">↳</span> Creative Frontend Workshop</a>
+  <nav aria-label="工坊导航"><a href="#exhibits">作品索引</a><a href="https://github.com/GHOOOME/creative-frontend-workshop">GitHub ↗</a></nav>
+</header>
+<main class="frame">
+  <div class="masthead"><h1>Playground<span>.</span></h1><p>VOL. 01 <span aria-hidden="true">/</span> <span lang="en">Motion Studies</span></p></div>
+  <section class="feature" aria-labelledby="featured-title">
+    <img class="poster" src="forest.webp" alt="雾中的竹林与雪径，远处亮着灯的客栈" width="880" height="541" fetchpriority="high">
+    <div class="caption">
+      <p class="serial">01 <span aria-hidden="true">/</span> <span lang="en">FEATURED EXHIBIT</span></p>
+      <h2 id="featured-title">千山暮雪<span>· 入林</span></h2>
+      <p class="teaser">滚动前行，拨开竹林，走到有灯的地方。</p>
+      <a class="launch" href="wulin-3d/index.html"><span>进入竹林</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <p class="medium" lang="en">THREE.JS <span aria-hidden="true">/</span> WEBGL2</p>
+  </section>
+  <section class="index" id="exhibits" aria-labelledby="index-title">
+    <div class="index-head"><h2 id="index-title">作品索引</h2><span class="serial" lang="en">02 STUDIES</span></div>
+    <details class="entry">
+      <summary><span class="entry-number">01</span><span class="entry-text"><strong>千山暮雪 · 入林</strong><small>滚动叙事 / 实例化 / 顶点着色器</small></span><span class="entry-action">实现拆解 <i aria-hidden="true">+</i></span></summary>
+      <div class="breakdown">
+        <dl><div><dt>行走感</dt><dd>滚动进度驱动 Catmull–Rom 曲线上的第一人称镜头；临界阻尼弹簧抑制滚轮带来的顿挫。</dd></div>
+        <div><dt>竹林</dt><dd>用实例化绘制竹林。顶点着色器让每株竹子随风摆动，并在镜头靠近时向外让开。</dd></div>
+        <div><dt>降级</dt><dd>窄屏降低像素比与粒子数量；减少动态时去掉步频起伏和视差；无 WebGL2 时保留静态山雾与可滚动文案。</dd></div></dl>
+        <p class="credit">场景署名：拾墨工作室。游戏与预约文案仅为概念演示。</p>
+        <a href="wulin-3d/index.html?p=0.35">直接看竹林段 ↗</a>
+      </div>
+    </details>
+    <a class="entry particle-entry" href="../living-particles.html?lang=zh-CN"><span class="entry-number">02</span><span class="entry-text"><strong>呼吸粒子</strong><small>正弦位移 / 固定相位差 / 静态回退</small></span><span class="particle-art" aria-hidden="true"></span><span class="entry-action">试玩 <i aria-hidden="true">↗</i></span></a>
+  </section>
+</main>
+<footer class="site-foot frame"><a href="https://github.com/GHOOOME/creative-frontend-workshop/blob/main/SKILL.md">Agent Skill ↗</a><span lang="en">Creative Frontend Workshop · Playground</span></footer>
+</body>
+</html>

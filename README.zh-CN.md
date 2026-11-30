@@ -23,6 +23,10 @@ npx skills add GHOOOME/creative-frontend-workshop --skill creative-frontend-work
 
 适用于视觉滚动、SVG 动效、粒子和 WebGL 等创意前端实现，不绑定具体前端框架。
 
+## Playground
+
+在浏览器打开 [Playground](examples/playground/index.html)，即可浏览并试玩案例。首个展品「千山暮雪 · 入林」用滚动驱动第一人称镜头，以实例化和顶点着色器表现竹林随风摆动、随人让开。馆页只加载静态封面，点击进入作品后才启动独立的 3D 场景。
+
 ## 目录
 
 | 指南 | 用途 |
