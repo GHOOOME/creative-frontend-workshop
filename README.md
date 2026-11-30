@@ -1,0 +1,43 @@
+# Creative Frontend Workshop
+
+English | [简体中文](README.zh-CN.md)
+
+An Agent Skill that turns everyday design feedback into tunable frontend behavior: a design decision, an implementation, and a browser check. You can describe the result you want without naming the technique.
+
+## Quick Start
+
+Install with the [Skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add GHOOOME/creative-frontend-workshop --skill creative-frontend-workshop
+```
+
+Then ask your coding agent:
+
+```text
+Use creative-frontend-workshop. Make these particles feel alive without flashing.
+Deliver a runnable prototype and verify that it respects reduced motion.
+```
+
+The [Living Particles example](examples/living-particles.html) uses a 4.5-second sine wave with a displacement amplitude of 0.05 in normalized device coordinates (2.5% of canvas height) and stable phase offsets. It can pause, stays still with reduced motion enabled, and shows a static fallback without WebGL. Open it locally in a browser. These are starting values for this example, not defaults for every project.
+
+Use it for creative frontend implementation: scroll choreography, SVG motion, particles, and WebGL. It does not require a specific frontend framework.
+
+## What's inside
+
+| Guide | Use it for |
+| --- | --- |
+| [Skill entry](SKILL.md) | Workflow and language routing for agents |
+| [Glossary](references/glossary.en.md) | Everyday feedback → design concept → first implementation |
+| [Case studies](references/case-study.en.md) | Reusable mechanisms from Codrops and GSAP examples, plus icon selection |
+| [From intent to parameters](references/motion-translation.en.md) | Units, timing, spatial offsets, and interruption behavior |
+| [Scroll choreography](references/scroll.en.md) | Native scroll, pinning, scrubbing, and cleanup |
+| [GPU and shaders](references/gpu.en.md) | GLSL, particles, glyphs, resource budgets, and fallback |
+| [Performance and usability](references/verification.en.md) | First frames, frame time, memory, compatibility, and accessibility |
+| [Living Particles](examples/living-particles.html?lang=en) | A dependency-free WebGL2 example with a static fallback. Open locally in a browser. |
+
+Start with the simplest technique that serves the experience. Give every parameter a unit and a reference frame. Keep content and controls usable without motion or WebGL, and report what was actually measured separately from what is still unverified.
+
+## References and License
+
+The [case study notes](references/case-study.en.md) extract reusable mechanisms from [Codrops](https://tympanus.net/codrops/) and point to the [GSAP Showcase](https://gsap.com/showcase/) for visual references. The workshop and its original example are available under the [MIT License](LICENSE).

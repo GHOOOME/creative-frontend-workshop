@@ -1,0 +1,10 @@
+# Scroll Choreography
+
+English | [简体中文](scroll.md)
+
+1. Write the content beats and key frames first. Use `IntersectionObserver` for ordinary entrance triggers, CSS scroll-driven animations for a simple progress binding (feature-detect with `@supports (animation-timeline: scroll())` and test target browsers), and GSAP ScrollTrigger for more complex scenes. Initial HTML stays readable and focusable. Do not intercept Tab, Page Down, touch scrolling, or anchor jumps.
+2. Define start, end, primary motion target, and reversible state for each beat. As a starting point, try `top 75%` for an entrance, `12–28px` of image movement, or `1.0–1.5` viewport heights of scroll travel for a narrative beat. Use `scrub: true` for direct tracking or `0.2–0.4` seconds of smoothing when needed. Pin only when the story needs a stationary element. Avoid forced snapping and scroll replacement by default.
+3. Let one timeline own each layer's transforms. Animate children rather than the pinned container. Use `gsap.matchMedia()` to set up and tear down timelines by breakpoint and motion preference. In React, use existing `useGSAP` or a scoped `gsap.context()` and clean up listeners, observers, and animation frames. Batch measurements and writes; coalesce refreshes after layout, images, or fonts change instead of remeasuring every frame.
+4. Unpin and reduce depth on narrow screens first. Test touch overscroll, `sticky` inside `overflow`, fixed elements under transformed ancestors, Safari's address bar, and orientation changes. Reserve stable above-the-fold space; use `svh` or `dvh` according to the layout, with a fallback where needed. Check deep links, reloads, back navigation, reverse scroll, and keyboard access. The content must survive without the enhancement.
+
+[GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) · [GSAP React](https://gsap.com/resources/React/) · [MDN CSS Scroll-driven Animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)
