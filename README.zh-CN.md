@@ -25,7 +25,9 @@ npx skills add GHOOOME/creative-frontend-workshop --skill creative-frontend-work
 
 ## Playground
 
-在浏览器打开 [Playground](examples/playground/index.html)，即可浏览并试玩案例。首个展品「千山暮雪 · 入林」用滚动驱动第一人称镜头，以实例化和顶点着色器表现竹林随风摆动、随人让开。馆页只加载静态封面，点击进入作品后才启动独立的 3D 场景。
+在浏览器打开 [Playground](examples/playground/index.html)，即可浏览并试玩案例。首个展品「千山暮雪 · 入林」用滚动驱动第一人称镜头，以实例化和顶点着色器表现竹林随风摆动、随人让开。[宇宙漫游](examples/playground/cosmic-drift/cosmic-drift.html)用 Canvas 2D 绘制星场，用 WebGL2 渲染行星，并在滚动时自动靠泊。点击进入作品后才启动各自的场景。
+
+宇宙漫游使用经缩放压缩的 [Solar System Scope 纹理](https://www.solarsystemscope.com/textures/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，与工坊的 MIT 许可证分开。
 
 ## 目录
 

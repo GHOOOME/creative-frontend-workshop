@@ -25,7 +25,9 @@ Use it for creative frontend implementation: scroll choreography, SVG motion, pa
 
 ## Playground
 
-Open the [Playground](examples/playground/index.html) locally to browse interactive studies. The featured exhibit, **Into the Bamboo Forest**, uses a first-person camera, instanced bamboo, and vertex shaders. The gallery loads only a still poster; the 3D scene starts on its own page when opened. The exhibit itself is in Chinese.
+Open the [Playground](examples/playground/index.html) locally to browse interactive studies. The featured exhibit, **Into the Bamboo Forest**, uses a first-person camera, instanced bamboo, and vertex shaders. [Cosmic Atlas](examples/playground/cosmic-drift/cosmic-drift.html) pairs a Canvas 2D starfield with WebGL2 planets and scroll-driven docking. Each scene starts on its own page when opened. Both exhibits are in Chinese.
+
+Cosmic Atlas uses resized and compressed [Solar System Scope textures](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), separate from the workshop’s MIT license.
 
 ## What's inside
 
