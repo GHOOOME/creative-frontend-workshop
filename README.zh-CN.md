@@ -25,7 +25,7 @@ npx skills add GHOOOME/creative-frontend-workshop --skill creative-frontend-work
 
 ## Playground
 
-在浏览器直接打开 [Playground](https://ghooome.github.io/creative-frontend-workshop/)，或运行[同一页面的本地版本](examples/playground/index.html)。它列出三件研究，各自独立成页：「千山暮雪 · 入林」用滚动驱动第一人称镜头，以实例化和顶点着色器表现竹林随风摆动、随人让开；[宇宙漫游](examples/playground/cosmic-drift/cosmic-drift.html)用 Canvas 2D 绘制星场、WebGL2 渲染行星，并在滚动时自动靠泊；还有呼吸粒子。
+在浏览器直接打开 [Playground](https://ghooome.github.io/creative-frontend-workshop/)，或运行[同一页面的本地版本](examples/playground/index.html)。它列出四件研究，各自独立成页：「千山暮雪 · 入林」用滚动驱动第一人称镜头，以实例化和顶点着色器表现竹林随风摆动、随人让开；[宇宙漫游](examples/playground/cosmic-drift/cosmic-drift.html)用 Canvas 2D 绘制星场、WebGL2 渲染行星，并在滚动时自动靠泊；[像素世界](examples/playground/pixel-guide/index.html)把整页做成游戏，宇航员跑跳飞、开伞缓降、落在文字平台上激活介绍；还有呼吸粒子。
 
 宇宙漫游使用经缩放压缩的 [Solar System Scope 纹理](https://www.solarsystemscope.com/textures/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，与工坊的 MIT 许可证分开。
 
