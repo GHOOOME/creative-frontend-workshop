@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c1c">
+<title>像素世界 · 前端创意工坊</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:#0a0c1c;color:#e8ecff;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#7ef0ff;text-underline-offset:.25em}
+button{font:inherit;color:inherit}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:fixed;top:14px;left:14px;z-index:6;display:flex;align-items:center;gap:9px;font:11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#9fb4e8;pointer-events:none}
+#hud .dot{width:8px;height:8px;background:#7ef0ff;box-shadow:0 0 8px #7ef0ff}
+#chute-tag{margin-left:6px;padding:3px 7px;border:1px solid rgba(255,209,102,.5);color:#ffd166;opacity:0;transition:opacity .25s}
+#chute-tag.open{opacity:1}
+.skip{position:fixed;top:12px;right:14px;z-index:7;padding:8px 14px;border:1px solid #3a4a7a;background:rgba(10,12,28,.85);color:#cfe0ff;font:12px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;cursor:pointer}
+.skip:hover{border-color:#7ef0ff;color:#7ef0ff}
+.skip:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #7ef0ff;outline-offset:3px}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;font:11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8fa4d8;text-align:center;pointer-events:none;background:rgba(10,12,28,.6);padding:6px 12px}
+#world-sections{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+section.zone{position:absolute;left:0;top:0;width:min(660px,calc(100vw - 96px));padding:22px 24px;background:rgba(13,16,36,.93);border:1px solid rgba(126,240,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.55);pointer-events:auto;transition:border-color .3s,box-shadow .3s}
+section.zone .kicker{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7ef0ff;text-transform:uppercase}
+section.zone h2{margin:6px 0 8px;font-size:24px;letter-spacing:-.02em;font-weight:640}
+section.zone p{color:#c3cff0;font-size:14px;max-width:58ch}
+section.zone .note{color:#8fa4d8;font-size:12.5px;margin-top:6px}
+section.zone code{font:12px/1.5 ui-monospace,Menlo,monospace;color:#ffd166;background:rgba(255,209,102,.08);padding:2px 6px}
+section.zone .prompt{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border:1px solid rgba(126,240,255,.2);background:rgba(126,240,255,.05);font-size:13px;color:#dfe8ff}
+section.zone .prompt .copy{align-self:center;flex:none;padding:5px 10px;border:1px solid #3a4a7a;background:transparent;color:#cfe0ff;font:11px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+section.zone .prompt .copy:hover,.prompt .copy.done{border-color:#7ef0ff;color:#7ef0ff}
+section.zone.is-active{border-color:#7ef0ff;box-shadow:0 0 0 2px rgba(126,240,255,.18),0 22px 54px rgba(0,0,0,.6)}
+section.zone .sources{list-style:none;margin-top:8px}
+section.zone .sources li{margin:4px 0;font-size:13.5px;color:#c3cff0}
+section.zone .sources b{color:#e8ecff}
+.landing{text-align:center;padding-top:34px}
+.landing a{display:inline-block;margin-top:12px;padding:9px 18px;border:1px solid #7ef0ff;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+#pad{position:fixed;inset:auto 0 0;z-index:6;display:flex;gap:10px;justify-content:center;padding:0 0 calc(14px + env(safe-area-inset-bottom))}
+#pad button{width:64px;height:56px;border:1px solid #3a4a7a;background:rgba(10,12,28,.85);color:#cfe0ff;font:13px/1 ui-monospace,Menlo,monospace;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+#pad button.hold{background:rgba(126,240,255,.14);border-color:#7ef0ff}
+@media(pointer:fine){#pad{opacity:.35}#pad:hover{opacity:.9}}
+body.skipped canvas#world,body.skipped #hud,body.skipped #hint,body.skipped #pad{display:none}
+body.skipped{overflow:auto}
+body.skipped #world-sections{position:static;overflow:visible;pointer-events:auto;padding:64px 18px 40px}
+body.skipped section.zone{position:static;margin:0 auto 26px;width:min(660px,100%)}
+body.skipped .skip{position:fixed}
+@media(prefers-reduced-motion:reduce){.dot{box-shadow:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="hud" aria-hidden="true"><span class="dot"></span><span id="hud-zone">卷首</span><span id="chute-tag">伞已开</span></div>
+<button class="skip" id="skip" type="button">跳过游戏 · 直接阅读</button>
+<div id="hint" aria-hidden="true">←/→ 或 A/D 行走 · ↑/W/空格 跳，按住继续上飞 · 下坠过快自动开伞 · 滚轮可助降/上升 · Esc 直接阅读</div>
+
+<div id="world-sections">
+  <section class="zone is-active" data-zone="title" aria-label="卷首">
+    <p class="kicker">creative-frontend-workshop · Agent Skill</p>
+    <h2>前端创意工坊</h2>
+    <p>这整页就是游戏。操纵这个像素向导，在漂浮的世界里跑、跳、飞——落到文字上，它就替你打开这一段介绍。</p>
+    <p class="note">不会操作也没关系：右上角「直接阅读」一键展开全部内容。</p>
+  </section>
+
+  <section class="zone" data-zone="0" aria-labelledby="h-0">
+    <p class="kicker">01 · WHAT</p>
+    <h2 id="h-0">这是什么</h2>
+    <p>一个 Agent Skill：你把「高级感」「有生命感」这类感觉丢给它，它自己去灵感库找机制、把感觉翻译成参数，最后在真实浏览器里验收。</p>
+    <p class="note">每个创意任务开场，它都会先扫 Codrops、GSAP Showcase 等案例库，不等你点名。</p>
+  </section>
+
+  <section class="zone" data-zone="1" aria-labelledby="h-1">
+    <p class="kicker">02 · HOW</p>
+    <h2 id="h-1">安装与使用</h2>
+    <p>装进你的编码 Agent：<code>npx skills add GHOOOME/creative-frontend-workshop</code></p>
+    <p class="note">然后说「用 creative-frontend-workshop，让这个首屏有高级感，但不要花哨」——不必知道任何术语。</p>
+  </section>
+
+  <section class="zone" data-zone="2" aria-labelledby="h-2">
+    <p class="kicker">03 · PROMPTS</p>
+    <h2 id="h-2">提示词示例</h2>
+    <div class="prompt"><span>把这个页面做成赛博朋克监视台，缩略图悬停时还原成实时画面，减少动态时全部静止。</span><button class="copy" type="button">复制</button></div>
+    <div class="prompt"><span>交付前测：1440 和 390 无横向溢出、无 WebGL 有回退、Tab 能聚焦每个入口。</span><button class="copy" type="button">复制</button></div>
+  </section>
+
+  <section class="zone" data-zone="3" aria-labelledby="h-3">
+    <p class="kicker">04 · LIBRARY</p>
+    <h2 id="h-3">它参考这些</h2>
+    <ul class="sources">
+      <li><b>Codrops</b> — 实现拆解与 demo，取机制不搬构图</li>
+      <li><b>GSAP Showcase</b> — 成品节奏与首帧，取节奏不取品牌素材</li>
+      <li><b>UI Skills</b> — 同类技能的范围划分，取结构不取措辞</li>
+      <li><b>IconMCP</b> — 按语义找图标，设计时用，不进运行时</li>
+    </ul>
+  </section>
+
+  <section class="zone landing" data-zone="end" aria-label="旅程终点">
+    <p class="kicker">END</p>
+    <h2>旅程终点</h2>
+    <p>工坊在 GitHub 上开源，MIT 许可。</p>
+    <a href="https://github.com/GHOOOME/creative-frontend-workshop">进入仓库 ↗</a>
+  </section>
+</div>
+
+<div id="pad" aria-label="触屏操作">
+  <button id="btn-left" type="button" aria-label="向左走">◀</button>
+  <button id="btn-fly" type="button" aria-label="跳跃或上飞">▲</button>
+  <button id="btn-right" type="button" aria-label="向右走">▶</button>
+</div>
+
+<noscript>
+<style>canvas#world,#hud,#hint,#pad,.skip{display:none}body{overflow:auto}#world-sections{position:static;padding:48px 16px;pointer-events:auto}section.zone{position:static;margin:0 auto 24px;width:min(660px,100%)}</style>
+</noscript>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var canvas=$('#world'),ctx=canvas.getContext('2d');
+var sections=Array.prototype.slice.call(document.querySelectorAll('section.zone'));
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var coarse=matchMedia('(pointer: coarse)').matches;
+
+/* ---------- 世界与布局 ---------- */
+var DPR=Math.min(devicePixelRatio||1,2);
+var VW=0,VH=0,WORLD_W=0,WORLD_H=0;
+var zones=[];      // {el, x,y,w,h, zone}
+var islands=[];    // 装饰浮岛 {x,y,w}
+var STARS=[];
+
+function layout(){
+  VW=window.innerWidth; VH=window.innerHeight;
+  canvas.width=Math.round(VW*DPR); canvas.height=Math.round(VH*DPR);
+  canvas.style.width=VW+'px'; canvas.style.height=VH+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.imageSmoothingEnabled=false;
+  WORLD_W=Math.max(960,Math.min(1440,VW+80));
+  /* 测量各 section 高度（宽度先定） */
+  var w=Math.min(660,Math.max(320,VW-96));
+  var x0=(WORLD_W-w)/2;
+  var y=210, totalH=0;
+  zones=[];
+  sections.forEach(function(el,i){
+    el.style.width=w+'px';
+    el.style.left='0px'; el.style.top='0px';
+    el.style.visibility='hidden';
+    var h=el.offsetHeight;
+    var x=x0 + (i%2? 70 : -70);
+    zones.push({el:el,zone:el.dataset.zone,x:x,y:y,w:w,h:h});
+    y+=h+ (i===0? 200 : 260);
+    totalH=y;
+  });
+  WORLD_H=Math.max(totalH+560, VH*2.2);
+  /* 装饰浮岛：在 section 之间 */
+  islands=[];
+  var seed=7; function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  for(var i=0;i<zones.length-1;i++){
+    var top=zones[i].y+zones[i].h, gap=zones[i+1].y-top;
+    var n=1+Math.floor(rnd()*2);
+    for(var k=0;k<n;k++){
+      var iw=110+Math.floor(rnd()*120);
+      var ix=60+rnd()*(WORLD_W-120-iw);
+      var iy=top+gap*(0.32+0.38*rnd())-16;
+      islands.push({x:ix,y:iy,w:iw});
+    }
+  }
+  /* 星星 */
+  STARS=[];
+  for(var s=0;s<110;s++)STARS.push({x:rnd()*WORLD_W,y:rnd()*WORLD_H*0.9,r:rnd()<0.12?2:1,p:rnd()*6.28});
+}
+
+/* ---------- 状态 ---------- */
+var state={
+  x:0,y:0,vx:0,vy:0,grounded:true,facing:1,chute:false,
+  frame:0,frameT:0,holdLeft:false,holdRight:false,holdFly:false,
+  zone:'title',camX:0,camY:0,skipped:false,idleT:0
+};
+var G=1800, RUN=170, JUMP=620, CLIMB=150, FLY_ACC=2600, CHUTE_T=430, CHUTE_V=84;
+var TAU=0.12, TAP=18;
+function stateOut(){return {x:Math.round(state.x),y:Math.round(state.y),vy:Math.round(state.vy),grounded:state.grounded,chute:state.chute,zone:state.zone,camX:Math.round(state.camX),camY:Math.round(state.camY),skipped:state.skipped}}
+
+/* ---------- 输入 ---------- */
+var keys={left:false,right:false,fly:false};
+function nudge(dx){ state.x=clamp(state.x+dx, 14, WORLD_W-14); }
+function dirOf(){ return (keys.right||state.holdRight?1:0)-(keys.left||state.holdLeft?1:0) }
+function jump(){ if(state.grounded){ state.vy=-JUMP; state.grounded=false; } }
+function setKey(k,on){
+  if(k==='left'){ keys.left=on; if(on&&!state.holdLeft)nudge(-TAP); }
+  else if(k==='right'){ keys.right=on; if(on&&!state.holdRight)nudge(TAP); }
+  else if(k==='fly'){ keys.fly=on; if(on)jump(); }
+}
+window.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='Escape'){ skip(); e.preventDefault(); return; }
+  if(k==='ArrowLeft'||k==='a'||k==='A'){ if(!e.repeat)setKey('left',true); if(k.indexOf('Arrow')===0)e.preventDefault(); }
+  else if(k==='ArrowRight'||k==='d'||k==='D'){ if(!e.repeat)setKey('right',true); if(k.indexOf('Arrow')===0)e.preventDefault(); }
+  else if(k==='ArrowUp'||k==='w'||k==='W'||k===' '){ if(!e.repeat)setKey('fly',true); if(k===' '||k.indexOf('Arrow')===0)e.preventDefault(); }
+});
+window.addEventListener('keyup',function(e){
+  var k=e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A')setKey('left',false);
+  else if(k==='ArrowRight'||k==='d'||k==='D')setKey('right',false);
+  else if(k==='ArrowUp'||k==='w'||k==='W'||k===' ')setKey('fly',false);
+});
+/* 滚轮不滚文档，只影响角色的意图 */
+window.addEventListener('wheel',function(e){
+  if(state.skipped)return;
+  e.preventDefault();
+  state.vy=clamp(state.vy+(e.deltaY>0? -260 : 320), -900, 900);
+  if(e.deltaY>0)state.grounded=false;
+},{passive:false});
+/* 触屏 */
+function bindPad(btn,type){
+  function on(ev){ ev.preventDefault(); if(type==='left')setKey('left',true); if(type==='right')setKey('right',true); if(type==='fly')setKey('fly',true); btn.classList.add('hold'); }
+  function off(){ if(type==='left')setKey('left',false); if(type==='right')setKey('right',false); if(type==='fly')setKey('fly',false); btn.classList.remove('hold'); }
+  btn.addEventListener('pointerdown',on); btn.addEventListener('pointerup',off); btn.addEventListener('pointercancel',off); btn.addEventListener('pointerleave',off);
+  btn.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();on(e);}});
+  btn.addEventListener('keyup',function(e){ if(e.key==='Enter'||e.key===' '){off();}});
+}
+bindPad($('#btn-left'),'left'); bindPad($('#btn-right'),'right'); bindPad($('#btn-fly'),'fly');
+
+/* ---------- 物理与镜头 ---------- */
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function platforms(){
+  var list=[];
+  zones.forEach(function(z){list.push({x:z.x-6,y:z.y,w:z.w+12,top:z.y,zone:z.zone})});
+  islands.forEach(function(i){list.push({x:i.x,y:i.y,w:i.w,top:i.y,zone:null})});
+  return list;
+}
+function step(dt){
+  var dir=dirOf();
+  state.vx=dir*RUN;
+  if(state.vx!==0)state.facing=state.vx>0?1:-1;
+  if(state.vx!==0||!state.grounded){state.frameT+=dt*1000;if(state.frameT>140){state.frameT=0;state.frame=1-state.frame}}
+  /* 竖直 */
+  if(!state.grounded){
+    state.vy+=G*dt;
+    if(keys.fly||state.holdFly)state.vy=Math.max(state.vy-FLY_ACC*dt,-CLIMB);
+    if(!state.chute&&state.vy>CHUTE_T)state.chute=true;
+    if(state.chute)state.vy+= (CHUTE_V-state.vy)*Math.min(1,6*dt);
+    if(state.chute&&state.vy<CHUTE_V)state.chute=false;
+  }
+  var px=state.x+state.vx*dt;
+  var py=state.y+state.vy*dt;
+  /* 着地检测 */
+  var grounded=false;
+  var landed=null;
+  platforms().forEach(function(p){
+    var prevBottom=state.y;
+    var newBottom=py;
+    var overX=px+17>p.x+2&&px+15<p.x+p.w-2;
+    if(state.vy>=0&&prevBottom<=p.top+1&&newBottom>=p.top&&overX){landed=p}
+  });
+  if(landed){py=landed.top;state.vy=0;grounded=true;state.chute=false;activate(landed.zone)}
+  state.x=clamp(px,14,WORLD_W-14);
+  state.y=clamp(py,-360,WORLD_H+200);
+  state.grounded=grounded;
+  if(state.grounded&&state.vy>0)state.vy=0;
+  /* 世界底 */
+  if(state.y>WORLD_H-40){state.y=WORLD_H-40;state.vy=0;state.grounded=true;state.chute=false}
+  /* 镜头 */
+  var lookX=state.vx*0.32, lookY=state.vy*0.12;
+  var tx=clamp(state.x+lookX-VW/2,0,Math.max(0,WORLD_W-VW));
+  var ty=clamp(state.y+lookY-VH*0.52,-360,Math.max(0,WORLD_H-VH));
+  var k=reduced?1:1-Math.exp(-dt/TAU);
+  state.camX+= (tx-state.camX)*k;
+  state.camY+= (ty-state.camY)*k;
+}
+function activate(zone){
+  if(!zone)return;
+  if(zone!==state.zone){
+    state.zone=zone;
+    sections.forEach(function(el){el.classList.toggle('is-active',el.dataset.zone===zone)});
+    $('#hud-zone').textContent=zoneNames[zone]||zone;
+  }
+}
+var zoneNames={title:'卷首','0':'01 · 这是什么','1':'02 · 安装与使用','2':'03 · 提示词示例','3':'04 · 参考与来源',end:'旅程终点'};
+
+/* ---------- 像素精灵 ---------- */
+var PX=3; /* 世界像素尺寸 */
+function blit(rows,x,y,flip){
+  for(var r=0;r<rows.length;r++){
+    var line=rows[r];
+    for(var c=0;c<line.length;c++){
+      var ch=line[c]; if(ch==='.')continue;
+      ctx.fillStyle=pal[ch]||'#fff';
+      var cx=flip<0? x+(line.length-1-c)*PX : x+c*PX;
+      ctx.fillRect(cx,y+r*PX,PX,PX);
+    }
+  }
+}
+var pal={
+  D:'#171a2e', B:'#39476f', L:'#cfe0ff', C:'#7ef0ff', F:'#ffd166',
+  R:'#ff5f6b', W:'#e8ecff',
+  O:'#10131f', H:'#e8ecff', V:'#2b3550', S:'#ff8a5c', T:'#d96a45', G:'#ffd166'
+};
+var B_IDLE=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'....OOOSSOO......',
+'...OSSSSSSSO.....',
+'..OSSSTSSSSO.....',
+'..GOSSSSSSSOG....',
+'..OSSTTTSSSO.....',
+'...OSSSSSSO......',
+'....OSSO.SSO.....',
+'....OSSO.SSO.....',
+'....OBBO.OBBO....',
+'....OBBO.OBBO....'
+];
+var B_WALK_A=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'....OOOSSOO......',
+'...OSSSSSSSO.....',
+'..OSSSTSSSSO.....',
+'.GOSSSSSSSSGO....',
+'..OSSTTTSSSO.....',
+'...OSSSSSSO......',
+'...OSSO...SSO....',
+'...OSSO...SSO....',
+'...OBBO...OBBO...',
+'...OBBO...OBBO...'
+];
+var B_WALK_B=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'....OOOSSOO......',
+'...OSSSSSSSO.....',
+'..OSSSSTSSSO.....',
+'..GOSSSSSSSOG....',
+'...OSSSTTTSSO....',
+'...OSSSSSSO......',
+'....OSSO.SSO.....',
+'....OSSO.SSO.....',
+'....OBBO.OBBO....',
+'....OBBO.OBBO....'
+];
+var B_JUMP=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'..G.OOOSSOO..G...',
+'..G.OSSSSSSO.G...',
+'....OSSTSSSO.....',
+'....OSSSTSSO.....',
+'....OSSSSSSO.....',
+'.....OSSSSO......',
+'.....OSSO.SSO....',
+'.....OSSO.SSO....',
+'.....OBBO.OBBO...',
+'.....OBBO.OBBO...'
+];
+var B_FLY=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'G....OOSSOO....G.',
+'G...OSSSSSSO...G.',
+'....OSSTSSSO.....',
+'....OSSSTSSO.....',
+'.....OSSSSO......',
+'......OSSO.......',
+'......OSSO.......',
+'......OBBO.......',
+'......OBBO.......',
+'.................',
+];
+var B_CHUTE=[
+'....OOOOOOO......',
+'...OHHHHHHHO.....',
+'..OHHHHHHHHHO....',
+'..OHVVVVVVVHO....',
+'..OHVCCVCCVHO....',
+'..OHVVVVVVVHO....',
+'..OHVVVVVVVHO....',
+'...OHHHHHHHO.....',
+'G....OOSSOO....G.',
+'G...OSSSSSSO...G.',
+'....OSSTSSSO.....',
+'....OSSSTSSO.....',
+'.....OSSSSO......',
+'.....OSSO.SSO....',
+'.....OSSO.SSO....',
+'.....OBBO.OBBO...',
+'.....OBBO.OBBO...',
+'.................',
+];
+function drawChar(cx,cy){
+  var bob=0;
+  if(!reduced&&state.grounded&&state.vx!==0)bob=(state.frame===1?PX:0);
+  var idleDy=0;
+  if(!reduced&&state.grounded&&state.vx===0)idleDy=Math.sin(state.idleT*2.4)>0?0:1;
+  var sway=0;
+  if(!reduced&&!state.grounded)sway=Math.sin(state.idleT*6)*PX*0.6;
+  var sprite=B_IDLE;
+  if(state.chute){sprite=B_CHUTE}
+  else if(!state.grounded){sprite=(keys.fly||state.holdFly)?B_FLY:B_JUMP}
+  else if(state.vx!==0){sprite=state.frame===1?B_WALK_B:B_WALK_A}
+  blit(sprite,cx,cy-bob+idleDy,state.facing<0?-1:1);
+  if(!state.grounded&&!state.chute&&(keys.fly||state.holdFly))drawFlame(cx,cy);
+  if(state.chute)drawChute(cx,cy);
+}
+function drawFlame(cx,cy){
+  var f=(Math.floor(state.idleT*16)%2)?2:0;
+  var x=cx+20;
+  ctx.fillStyle='#ffd166';ctx.fillRect(x,cy+52+f,4,7);
+  ctx.fillStyle='#ff5f6b';ctx.fillRect(x+1,cy+56+f,2,5);
+  ctx.fillStyle='#7ef0ff';ctx.fillRect(x+1,cy+60,2,3);
+}
+function drawChute(cx,cy){
+  var w=60,h=26,topX=cx+24-w/2,topY=cy-50;
+  /* canopy: 6 segments, red/white alternating */
+  for(var i=0;i<6;i++){
+    ctx.fillStyle=i%2?'#ff5f6b':'#e8ecff';
+    var x0=topX+i*(w/6), x1=topX+(i+1)*(w/6);
+    ctx.beginPath();
+    ctx.moveTo(x0,topY+2);
+    ctx.quadraticCurveTo((x0+x1)/2,topY-12,x1,topY+2);
+    ctx.lineTo(x1,topY+8);
+    ctx.lineTo(x0,topY+8);
+    ctx.closePath();ctx.fill();
+  }
+  /* scalloped edge + straps */
+  ctx.fillStyle='#10131f';
+  for(var i=0;i<6;i++){
+    var x=topX+i*(w/6)+w/12;
+    ctx.beginPath();ctx.arc(x,topY+8,4,0,Math.PI);ctx.fill();
+  }
+  ctx.strokeStyle='#10131f';ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(topX+8,topY+8);ctx.lineTo(cx+6,cy-38);
+  ctx.moveTo(topX+w-8,topY+8);ctx.lineTo(cx+42,cy-38);
+  ctx.stroke();
+}
+function drawWorld(){
+  /* 天空 */
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#0a0c1e');g.addColorStop(0.55,'#101332');g.addColorStop(1,'#1a1c42');
+  ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  /* 月亮 */
+  var mx=VW-160-state.camX*0.02, my=120-state.camY*0.03;
+  ctx.fillStyle='#e8ecff';ctx.beginPath();ctx.arc(mx,my,46,0,6.29);ctx.fill();
+  ctx.fillStyle='#c9cfe8';ctx.beginPath();ctx.arc(mx-12,my-8,8,0,6.29);ctx.arc(mx+10,my+12,6,0,6.29);ctx.arc(mx+18,my-16,4,0,6.29);ctx.fill();
+  /* 星星 */
+  for(var i=0;i<STARS.length;i++){
+    var s=STARS[i];
+    var tw=reduced?1:0.55+0.45*Math.sin(state.idleT*2+s.p);
+    ctx.globalAlpha=tw;ctx.fillStyle='#dfe6ff';
+    var sx=s.x-state.camX*0.06, sy=s.y-state.camY*0.08;
+    if(sx<0)sx+=WORLD_W; if(sx>VW)sx-=WORLD_W;
+    if(sy>-10&&sy<VH+10)ctx.fillRect(sx,sy,s.r,s.r);
+  }
+  ctx.globalAlpha=1;
+  /* 云层（视差） */
+  ctx.fillStyle='rgba(126,140,200,.16)';
+  for(var c=0;c<5;c++){
+    var cy=90+c*170-(state.camY*0.1)%170;
+    var cx=((c*310)-state.camX*0.15)%(VW+400)-200;
+    ctx.fillRect(cx,cy,150,14);ctx.fillRect(cx+26,cy-8,70,10);
+  }
+  /* 装饰浮岛 */
+  islands.forEach(function(i){
+    var x=i.x-state.camX, y=i.y-state.camY;
+    if(x<-200||x>VW+200||y<-60||y>VH+60)return;
+    ctx.fillStyle='#241f44';ctx.fillRect(x-8,y+4,i.w+16,26);
+    ctx.fillStyle='#332b5e';ctx.fillRect(x-4,y-2,i.w+8,10);
+    ctx.fillStyle='#59d0a2';ctx.fillRect(x-4,y-2,i.w+8,4);
+    ctx.fillStyle='#2a2350';ctx.fillRect(x+i.w/2-8,y+22,16,40);
+  });
+  /* 内容平台（与 DOM 面板对位的岩石底座） */
+  zones.forEach(function(z){
+    var x=z.x-state.camX, y=z.y-state.camY;
+    if(x<-700||x>VW+700||y<-120||y>VH+120)return;
+    ctx.fillStyle='#241f44';ctx.fillRect(x-6,y+2,z.w+12,30);
+    ctx.fillStyle='#332b5e';ctx.fillRect(x-2,y-3,z.w+4,10);
+    ctx.fillStyle='#59d0a2';ctx.fillRect(x-2,y-3,z.w+4,5);
+  });
+  /* 角色 */
+  var sx=state.x-16-state.camX, sy=state.y-54-state.camY;
+  drawChar(sx,sy);
+}
+function syncDOM(){
+  var culling=1.25*VH;
+  zones.forEach(function(z){
+    var sx=z.x-state.camX, sy=z.y-state.camY;
+    var show=sx>-z.w-60&&sx<VW+60&&sy>-culling&&sy<VH+culling;
+    z.el.style.transform='translate3d('+sx+'px,'+sy+'px,0)';
+    z.el.style.visibility=show?'visible':'hidden';
+  });
+  $('#chute-tag').classList.toggle('open',state.chute);
+}
+
+/* ---------- 循环 ---------- */
+var raf=0,last=0,hidden=false;
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  if(hidden||state.skipped){last=now;return}
+  if(last){var dt=Math.min((now-last)/1000,0.05);state.idleT+=dt;step(dt)}
+  last=now;
+  drawWorld();syncDOM();
+}
+document.addEventListener('visibilitychange',function(){hidden=document.hidden});
+window.addEventListener('pagehide',function(){cancelAnimationFrame(raf)});
+
+/* ---------- 跳过 / 直接阅读 ---------- */
+function enterReading(){
+  state.skipped=true;document.body.classList.add('skipped');
+  sections.forEach(function(el){el.style.transform='';el.style.visibility='';el.classList.add('is-active')});
+  $('#skip').textContent='回到游戏';
+}
+function leaveReading(){
+  state.skipped=false;document.body.classList.remove('skipped');
+  $('#skip').textContent='跳过游戏 · 直接阅读';
+  layout();drawWorld();syncDOM();activate(state.zone);
+}
+function skip(){ if(state.skipped)leaveReading(); else enterReading(); }
+$('#skip').addEventListener('click',skip);
+window.addEventListener('resize',function(){layout()});
+window.addEventListener('orientationchange',function(){setTimeout(layout,80)});
+
+/* 复制按钮 */
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var text=btn.previousElementSibling?btn.parentElement.querySelector('span').textContent:'';
+    try{navigator.clipboard.writeText(text)}catch(e){}
+    try{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}catch(e2){}
+    btn.textContent='已复制 ✓';btn.classList.add('done');
+    setTimeout(function(){btn.textContent='复制';btn.classList.remove('done')},1400);
+  });
+});
+
+/* 初始化 */
+layout();
+state.x=zones[0].x+zones[0].w/2;
+state.y=zones[0].y;
+state.camX=clamp(state.x-VW/2,0,Math.max(0,WORLD_W-VW));
+state.camY=clamp(state.y-VH*0.52,-360,Math.max(0,WORLD_H-VH));
+drawWorld();syncDOM();
+raf=requestAnimationFrame(loop);
+window.__world={state:stateOut,layout:layout,activate:activate};
+})();
+</script>
+</body>
+</html>
