@@ -25,7 +25,7 @@ Use it for creative frontend implementation: scroll choreography, SVG motion, pa
 
 ## Playground
 
-Open the [Playground](https://ghooome.github.io/creative-frontend-workshop/) in a browser, or run [the same page](examples/playground/index.html) locally. It indexes four studies, each on its own page: **Into the Bamboo Forest** (first-person camera, instanced bamboo, vertex shaders), [Cosmic Atlas](examples/playground/cosmic-drift/cosmic-drift.html) (Canvas 2D starfield with WebGL2 planets and scroll-driven docking), [Pixel World](examples/playground/pixel-guide/index.html) (world-as-page: a pixel astronaut runs, flies, and parachutes onto content platforms), and Living Particles. The exhibits are in Chinese.
+Open the [Playground](https://ghooome.github.io/creative-frontend-workshop/) in a browser, or run [the same page](examples/playground/index.html) locally. It indexes five studies, each on its own page: **Into the Bamboo Forest** (first-person camera, instanced bamboo, vertex shaders), [Cosmic Atlas](examples/playground/cosmic-drift/cosmic-drift.html) (Canvas 2D starfield with WebGL2 planets and scroll-driven docking), [Pixel World](examples/playground/pixel-guide/index.html) (world-as-page: a pixel astronaut runs, flies, and parachutes onto content platforms), and Living Particles. The exhibits are in Chinese.
 
 Cosmic Atlas uses resized and compressed [Solar System Scope textures](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), separate from the workshop’s MIT license.
 

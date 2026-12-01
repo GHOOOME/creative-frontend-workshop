@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2efe7">
+<title>MĒRIDIAN · No. 07 — 液态玻璃材质研究</title>
+<style>
+  /* ============ 设计令牌 ============ */
+  :root {
+    --serif: "Bodoni 72", "Didot", "Baskerville", "Georgia", "Times New Roman", serif;
+    --sans: "Helvetica Neue", -apple-system, "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    --mono: "SF Mono", "Menlo", "IBM Plex Mono", ui-monospace, monospace;
+    --ink: #16151a;
+    --ink-soft: rgb(60 60 67);
+    --accent: #d94a2a;
+    --rim: min(44px, 10vw);
+    --r-card: 22px;
+    --r-bar: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 15px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* ============ 背景（单源真值在 JS，这里只是兜底） ============ */
+  .bg-light { background: #f2efe7; }
+  .bg-dark { background: #0c0c10; }
+
+  /* 细网格 + 轮廓线层，给玻璃边缘折射提供可见结构 */
+  .veil {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(22,21,26,.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,21,26,.10) 1px, transparent 1px),
+      linear-gradient(rgba(22,21,26,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,21,26,.045) 1px, transparent 1px);
+    background-size: 32px 32px, 32px 32px, 4px 4px, 4px 4px;
+    mix-blend-mode: multiply;
+  }
+  .contours {
+    position: fixed; inset: -6% -6%; z-index: 0; pointer-events: none;
+    opacity: .95;
+  }
+  .contours circle { fill: none; stroke-width: 1.5; }
+
+  main { position: relative; z-index: 1; }
+  .wrap { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+
+  /* ============ 顶栏 ============ */
+  header.top {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0 8px; font: 11px/1.4 var(--mono); letter-spacing: .04em;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .monogram {
+    width: 30px; height: 30px; display: grid; place-items: center;
+    color: var(--ink); border: 1px solid rgba(22,21,26,.28); border-radius: 7px;
+    font-weight: 600;
+  }
+  .brand b { font-weight: 600; letter-spacing: .12em; }
+  .brand span { color: var(--ink-soft); }
+  .top .right { color: var(--ink-soft); text-align: right; }
+
+  /* ============ 首屏 ============ */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; align-items: end; padding: 44px 0 26px; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 9px;
+    font: 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
+  h1 {
+    margin: 18px 0 16px; font-family: var(--serif); font-weight: 400;
+    font-size: clamp(44px, 6vw, 78px); line-height: .98; letter-spacing: -.015em;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { max-width: 34ch; color: var(--ink-soft); font-size: 14.5px; }
+  .hero-meta { margin-top: 30px; font: 10px/1.9 var(--mono); color: var(--ink-soft); }
+  .hero-meta b { color: var(--ink); font-weight: 600; }
+
+  /* ============ 玻璃基座（六层复合） ============ */
+  .glass {
+    --tint-alpha: .14;
+    --tint-rgb: 255 255 255;
+    --glass-bf: blur(2px) saturate(180%) brightness(1.06);
+    position: relative;
+    border-radius: var(--r-card);
+    background: rgb(var(--tint-rgb) / var(--tint-alpha));
+    -webkit-backdrop-filter: var(--glass-bf);
+    backdrop-filter: var(--glass-bf);
+    /* 第 1 层：投影 */
+    box-shadow:
+      0 1px 2px rgb(20 20 24 / .05),
+      0 8px 24px -8px rgb(20 20 24 / .16),
+      0 28px 64px -20px rgb(20 20 24 / .22);
+  }
+  /* 第 4 层：动态着色遮罩（JS 设 --tint-alpha）*/
+  .glass::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit;
+    background: rgb(var(--tint-rgb) / var(--tint-alpha));
+    pointer-events: none;
+  }
+  /* 第 5 层：边缘高光 + 0.5px 描边（左上主高光，右下低） */
+  .glass::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .95),
+      inset 1px 0 0 rgb(255 255 255 / .55),
+      inset 0 -1px 0 rgb(255 255 255 / .30),
+      inset 0 0 0 .5px rgb(20 20 24 / .16);
+  }
+  .glass > * { position: relative; z-index: 2; }
+
+  /* 深色玻璃 */
+  .glass--dark {
+    --tint-rgb: 20 20 24;
+    --tint-alpha: .24;
+    --glass-bf: blur(2px) saturate(160%) brightness(0.8);
+    --ink: #ececf0;
+    --ink-soft: rgb(235 235 245 / .64);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / .35),
+      0 10px 28px -10px rgb(0 0 0 / .55),
+      0 34px 80px -24px rgb(0 0 0 / .6);
+  }
+  .glass--dark::after {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .32),
+      inset 1px 0 0 rgb(255 255 255 / .18),
+      inset 0 -1px 0 rgb(255 255 255 / .10),
+      inset 0 0 0 .5px rgb(0 0 0 / .45);
+  }
+
+  /* 文字混合着色（第 6 层） */
+  .glass .ink-multiply { mix-blend-mode: multiply; }
+  .glass--dark .ink-plus { mix-blend-mode: plus-lighter; }
+
+  /* 折射镜头：仅 Chromium 走 url()，由 JS 加 .lens 类 */
+  .lens .glass.lens-ok { -webkit-backdrop-filter: var(--glass-lens); backdrop-filter: var(--glass-lens); }
+  .lens .glass.lens-ok.light { --glass-lens: url(#lens-light); }
+  .lens .glass.lens-ok.dark { --glass-lens: url(#lens-dark); }
+
+  /* 色散棱边（近似）：极淡的红/蓝内描边 */
+  .glass .prism {
+    position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(120deg, rgb(255 90 60 / .10), transparent 38%, transparent 62%, rgb(70 120 255 / .10));
+  }
+
+  /* ============ 主玻璃面板（表盘卡） ============ */
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 8px; padding: 26px; }
+  .dial { display: grid; place-items: center; padding: 4px; }
+  .dial svg { width: 100%; max-width: 300px; height: auto; display: block; }
+  .panel-side { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 8px 0 4px 10px; }
+  .panel-side .name { font-family: var(--serif); font-size: 22px; letter-spacing: .02em; }
+  .spec { list-style: none; margin: 0; padding: 0; font: 11px/1.9 var(--mono); color: var(--ink-soft); }
+  .spec b { color: var(--ink); font-weight: 600; }
+  .spec li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgb(22 21 26 / .10); padding: 4px 0; }
+  .price { font-family: var(--serif); font-size: 27px; }
+  .price small { font: 10px var(--mono); color: var(--ink-soft); letter-spacing: .04em; display: block; }
+  .btn {
+    appearance: none; border: 1px solid rgba(22,21,26,.4); background: transparent; color: var(--ink);
+    padding: 11px 16px; border-radius: 12px; cursor: pointer; font: 12px var(--mono); letter-spacing: .06em;
+    transition: transform .14s cubic-bezier(.2,.7,.2,1), background .14s;
+  }
+  .btn:hover { background: rgb(22 21 26 / .06); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ============ 规格卡行 ============ */
+  .specrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 22px 0 10px; }
+  .scard { padding: 20px 22px; }
+  .scard .k { font: 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+  .scard .v { font-family: var(--serif); font-size: 30px; margin: 10px 0 6px; }
+  .scard .u { font: 11px/1.7 var(--mono); color: var(--ink-soft); }
+
+  /* ============ 目录条 + 小 chip ============ */
+  .catalogbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-bar); margin: 14px 0 8px; }
+  .catalogbar .magnify { color: var(--ink-soft); font-size: 13px; flex: none; }
+  .catalogbar input {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--ink);
+    font: 13px var(--sans);
+  }
+  .catalogbar input::placeholder { color: var(--ink-soft); }
+  .chip {
+    flex: none; display: inline-grid; place-items: center; min-height: 26px; padding: 0 10px;
+    border-radius: 999px; font: 10px var(--mono); letter-spacing: .04em;
+  }
+  .chip--tiny { min-height: 20px; padding: 0 7px; font-size: 9px; }
+
+  /* ============ 暗色段（夜航） ============ */
+  .dark-section { position: relative; z-index: 1; margin-top: 64px; padding: 60px 0 72px; border-radius: 28px 28px 0 0; }
+  .dark-section .veil { position: absolute; border-radius: 28px 28px 0 0; mix-blend-mode: screen; opacity: .4; }
+  .dark-section .veil { background-image: linear-gradient(rgba(236,236,240,.11) 1px, transparent 1px), linear-gradient(90deg, rgba(236,236,240,.11) 1px, transparent 1px), linear-gradient(rgba(236,236,240,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(236,236,240,.05) 1px, transparent 1px); background-size: 32px 32px, 32px 32px, 4px 4px, 4px 4px; }
+  .night-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 40px; align-items: center; }
+  .night-grid h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px,4.2vw,52px); line-height: 1.05; margin: 14px 0 16px; }
+  .night-grid .lede { color: rgb(235 235 245 / .62); }
+  .night-panel { padding: 24px; }
+  .night-panel .dial svg { max-width: 250px; }
+
+  /* ============ 页脚 ============ */
+  footer { position: relative; z-index: 1; padding: 30px 0 46px; display: flex; justify-content: space-between; gap: 20px; font: 10px/1.8 var(--mono); color: var(--ink-soft); }
+  footer b { color: var(--ink); font-weight: 600; }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 920px) {
+    .hero, .night-grid { grid-template-columns: 1fr; gap: 30px; }
+    .specrow { grid-template-columns: 1fr; }
+    .panel { grid-template-columns: 1fr; }
+    .panel-side { padding-left: 0; border-left: 0; }
+  }
+
+  /* ============ 降级与可访问性 ============ */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass::before, .glass::after, .glass .prism { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .glass { background: rgb(var(--tint-rgb) / .92); box-shadow: none; }
+    .glass::before { opacity: 0; }
+  }
+  @media (forced-colors: active) {
+    .glass { backdrop-filter: none; background: Canvas; }
+    .glass::before, .glass::after, .glass .prism { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contours, .sweep, .tick-rotate { animation: none !important; }
+  }
+
+  @keyframes tick { to { transform: rotate(360deg); } }
+  .tick-rotate { transform-origin: 150px 150px; animation: tick 60s linear infinite; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .sweep { transform-origin: 50% 50%; animation: sweep 140s linear infinite; }
+</style>
+</head>
+<body>
+  <!-- 折射镜头滤镜（仅 Chromium 渲染 backdrop-filter:url()） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="lens-light" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feImage id="map-light" href="" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%" result="map"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="14" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+        <feGaussianBlur in="disp" stdDeviation="2" result="blur"/>
+        <feColorMatrix in="blur" type="saturate" values="1.8" result="sat"/>
+        <feComponentTransfer in="sat" result="lit">
+          <feFuncR type="linear" slope="1.06"/><feFuncG type="linear" slope="1.06"/><feFuncB type="linear" slope="1.06"/>
+        </feComponentTransfer>
+      </filter>
+      <filter id="lens-dark" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feImage id="map-dark" href="" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%" result="map"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="14" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+        <feGaussianBlur in="disp" stdDeviation="2" result="blur"/>
+        <feColorMatrix in="blur" type="saturate" values="1.6" result="sat"/>
+        <feComponentTransfer in="sat" result="lit">
+          <feFuncR type="linear" slope="0.8"/><feFuncG type="linear" slope="0.8"/><feFuncB type="linear" slope="0.8"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="bg-light">
+    <div class="veil" aria-hidden="true"></div>
+    <svg class="contours" viewBox="0 0 1440 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g class="sweep" stroke="rgba(22,21,26,.32)">
+        <circle cx="1180" cy="180" r="260"/><circle cx="1180" cy="180" r="340"/><circle cx="1180" cy="180" r="420"/>
+        <circle cx="150" cy="880" r="200"/><circle cx="150" cy="880" r="290"/><circle cx="150" cy="880" r="380"/>
+      </g>
+    </svg>
+
+    <main>
+      <div class="wrap">
+        <header class="top">
+          <div class="brand"><span class="monogram">M7</span><b>MĒRIDIAN</b><span>— 船钟工房 · 东京</span></div>
+          <div class="right">35.68° N&nbsp;&nbsp;/&nbsp;&nbsp;139.69° E&nbsp;&nbsp;/&nbsp;&nbsp;EST. 1961</div>
+        </header>
+
+        <section class="hero" style="position: relative">
+          <div>
+            <span class="eyebrow">Field Chronometer · No. 07</span>
+            <h1>时间在玻璃里<em>弯折</em>。</h1>
+            <p class="lede">为海上经纬测量而造的计时器。双层弧面蓝宝石，边缘 44px 折射带把背景折成一条细窄的光；六层复合玻璃让着色随背景自动沉降。</p>
+            <div class="hero-meta">
+              <b>¥ 68,000</b> · 含税&nbsp;&nbsp;|&nbsp;&nbsp;编号发行 400 只<br>
+              本月到货 12 只 · 手工装配 · 5 年质保
+            </div>
+            <div style="display:flex; gap:8px; margin-top:26px">
+              <span class="glass light chip chip--tiny" data-glass>编号 237</span>
+              <span class="glass light chip chip--tiny" data-glass>EST. 1961</span>
+            </div>
+          </div>
+
+          <div class="glass light" data-glass data-composited style="position:absolute; top:44px; right:56px; padding:7px 12px; font:10px var(--mono); letter-spacing:.08em; will-change:transform">EDITION 07 · 400 只</div>
+
+          <article class="glass light" data-glass>
+            <span class="prism" aria-hidden="true"></span>
+            <div class="panel">
+              <div class="dial" id="dial-light" aria-label="航海钟表盘"></div>
+              <div class="panel-side">
+                <div>
+                  <div class="name ink-multiply">Marine Chronometer</div>
+                  <ul class="spec">
+                    <li><b>机芯</b><span>Cal. M-07 · 手动</span></li>
+                    <li><b>摆频</b><span>21,600 vph</span></li>
+                    <li><b>动力</b><span>70 小时</span></li>
+                    <li><b>表径</b><span>39 mm / 9.4 mm</span></li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="price ink-multiply">¥68,000<small>编号 237 / 400</small></div>
+                  <button class="btn" type="button">预约 · 东京旗舰</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="specrow">
+          <article class="glass light scard" data-glass>
+            <span class="prism" aria-hidden="true"></span>
+            <div class="k">Power Reserve</div>
+            <div class="v ink-multiply">70<sup>h</sup></div>
+            <div class="u">双发条盒 · 恒定扭矩</div>
+          </article>
+          <article class="glass light scard" data-glass>
+            <span class="prism" aria-hidden="true"></span>
+            <div class="k">Case</div>
+            <div class="v ink-multiply">316L</div>
+            <div class="u">拉丝精钢 · 20mm 表耳</div>
+          </article>
+          <article class="glass light scard" data-glass>
+            <span class="prism" aria-hidden="true"></span>
+            <div class="k">Water Resistance</div>
+            <div class="v ink-multiply">100<sup>m</sup></div>
+            <div class="u">旋入式表冠 · 氦阀</div>
+          </article>
+        </section>
+
+        <div class="glass light catalogbar" data-glass>
+          <span class="prism" aria-hidden="true"></span>
+          <span class="magnify" aria-hidden="true">⌕</span>
+          <input type="search" aria-label="检索目录" placeholder="检索机芯、表壳、编号……">
+          <span class="chip chip--tiny">编号</span>
+          <span class="chip chip--tiny">机芯</span>
+          <span class="chip">夜光</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 暗色段 -->
+  <section class="bg-dark dark-section" data-dark-bg>
+    <div class="veil" aria-hidden="true"></div>
+    <main style="position:relative; z-index:1">
+      <div class="wrap night-grid">
+        <div>
+          <span class="eyebrow" style="color: rgb(235 235 245 / .6)">Night Navigation · 夜航</span>
+          <h2 style="color:#ececf0">夜光表盘，<br>在黑暗里浮起。</h2>
+          <p class="lede">深色玻璃以叠加提亮（plus-lighter）混合文字，着色密度随背景纹理自适应，避免灰闷与贴膜感。</p>
+        </div>
+        <article class="glass glass--dark night-panel" data-glass data-dark>
+          <span class="prism" aria-hidden="true"></span>
+          <div class="dial" id="dial-dark" aria-label="夜光表盘"></div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:14px">
+            <span class="ink-plus" style="color:#ececf0; font-family:var(--serif); font-size:20px">Deck Watch</span>
+            <span style="font:10px var(--mono); color: rgb(235 235 245 / .64)">Super-LumiNova · BGW9</span>
+          </div>
+        </article>
+      </div>
+      <div class="wrap">
+        <footer>
+          <span>MĒRIDIAN · 液态玻璃材质研究 · 六层复合 / 折射镜头 / 自适应着色</span>
+          <span><b>Chromium</b> 六层全开 · Firefox / Safari 回退纯 CSS 玻璃</span>
+        </footer>
+      </div>
+    </main>
+  </section>
+
+<script>
+(function () {
+  "use strict";
+  /* ============ 背景模型（CSS 与采样共用同一真值） ============ */
+  var BG = {
+    light: { base: [242, 239, 231], blobs: [
+      { x: .13, y: .06, r: .55, a: 1, c: [240, 158, 122] },
+      { x: .91, y: .10, r: .50, a: 1, c: [142, 196, 176] },
+      { x: .80, y: .94, r: .55, a: 1, c: [172, 138, 224] },
+      { x: .13, y: .96, r: .50, a: 1, c: [126, 176, 226] }
+    ]},
+    dark: { base: [12, 12, 16], blobs: [
+      { x: .10, y: .10, r: .55, a: 1, c: [26, 96, 118] },
+      { x: .90, y: .12, r: .50, a: 1, c: [112, 52, 112] },
+      { x: .82, y: .90, r: .55, a: 1, c: [38, 92, 148] },
+      { x: .12, y: .92, r: .50, a: 1, c: [148, 58, 66] }
+    ]}
+  };
+
+  function cssGradients() {
+    function layer(m) {
+      return m.blobs.map(function (b) {
+        var r = Math.round(b.r * 100), x = Math.round(b.x * 100), y = Math.round(b.y * 100);
+        var c = "rgb(" + b.c.join(" ") + " / " + b.a + ")";
+        return "radial-gradient(" + r + "% " + r + "% at " + x + "% " + y + "%, " + c + ", transparent 68%)";
+      }).join(", ");
+    }
+    var lb = "rgb(" + BG.light.base.join(" ") + ")", db = "rgb(" + BG.dark.base.join(" ") + ")";
+    document.querySelector(".bg-light").style.background = layer(BG.light) + ", " + lb;
+    document.querySelector(".bg-dark").style.background = layer(BG.dark) + ", " + db;
+  }
+  cssGradients();
+
+  function sampleAt(px, py, key) {
+    var m = BG[key], out = m.base.slice();
+    for (var i = 0; i < m.blobs.length; i++) {
+      var b = m.blobs[i], dx = px - b.x, dy = py - b.y;
+      var a = b.a * Math.exp(-(dx * dx + dy * dy) / (2 * b.r * b.r));
+      out[0] = out[0] * (1 - a) + b.c[0] * a;
+      out[1] = out[1] * (1 - a) + b.c[1] * a;
+      out[2] = out[2] * (1 - a) + b.c[2] * a;
+    }
+    return out;
+  }
+
+  /* ============ 自适应着色（5×3 网格采样） ============ */
+  function lum(p) { return (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255; }
+  function chroma(p) { return (Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2])) / 255; }
+
+  function adapt(panel) {
+    var isDark = panel.hasAttribute("data-dark");
+    var r = panel.getBoundingClientRect();
+    var pts = [], lums = [];
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 3; j++) {
+      var fx = (r.left + (i + .5) / 5 * r.width) / innerWidth;
+      var fy = (r.top + (j + .5) / 3 * r.height) / innerHeight;
+      var p = sampleAt(fx, fy, isDark ? "dark" : "light");
+      pts.push(p); lums.push(lum(p));
+    }
+    var sorted = lums.slice().sort(function (a, b) { return a - b; });
+    var keep = sorted.slice(2, sorted.length - 2);
+    var avgLum = keep.reduce(function (a, b) { return a + b; }, 0) / keep.length;
+    var texture = sorted[sorted.length - 1] - sorted[0];
+    var avgChroma = pts.reduce(function (a, p) { return a + chroma(p); }, 0) / pts.length;
+    var inkLum = isDark ? .94 : .10;
+    var proximity = Math.abs(avgLum - inkLum);
+    var density = .55 * proximity + .7 * texture + .3 * avgChroma;
+    var lo = isDark ? .16 : .06, hi = isDark ? .38 : .22;
+    var alpha = Math.min(hi, Math.max(lo, lo + density * 1.1));
+    panel.style.setProperty("--tint-alpha", alpha.toFixed(3));
+
+    /* ink 切换（仅浅色）：亮度 < 0.5 换浅字，±0.05 迟滞防抖 */
+    if (!isDark) {
+      var prev = panel.getAttribute("data-ink") || "dark";
+      var next = avgLum < (prev === "dark" ? 0.45 : 0.5) ? "light" : "dark";
+      if (next !== prev) { panel.setAttribute("data-ink", next); }
+    }
+    panel.dataset.density = density.toFixed(3);
+    panel.dataset.alpha = alpha.toFixed(3);
+  }
+
+  function adaptAll() { document.querySelectorAll("[data-glass]").forEach(adapt); }
+
+  /* ============ 折射镜头：检测 + 跳过小/合成层表面 ============ */
+  var hasLens = false;
+  try { hasLens = CSS.supports("backdrop-filter", "url(#a)"); } catch (e) {}
+  /* 修正：Firefox 与 WebKit 对 CSS.supports('backdrop-filter','url(#a)') 也返回 true，
+     但 Firefox 解析不绘制、Safari 根本不支持 url() 玻璃。按引擎排除，回退纯 CSS 玻璃。 */
+  var _ua = navigator.userAgent;
+  var _isGecko = /Gecko\//.test(_ua) && !/AppleWebKit/.test(_ua);
+  var _isWebKit = /AppleWebKit/.test(_ua) && !/Chrome\//.test(_ua) && !/Edg\//.test(_ua) && !/OPR\//.test(_ua);
+  if (_isGecko || _isWebKit) hasLens = false;
+  if (hasLens) document.documentElement.classList.add("lens");
+
+  function buildDispMap() {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'>" +
+      "<radialGradient id='g' cx='50%' cy='50%' r='50%'>" +
+      "<stop offset='0' stop-color='#7f7f7f'/>" +
+      "<stop offset='0.72' stop-color='#7f7f7f'/>" +
+      "<stop offset='1' stop-color='#ffffff'/></radialGradient>" +
+      "<rect width='64' height='64' fill='url(#g)'/></svg>";
+    var uri = "data:image/svg+xml," + encodeURIComponent(svg);
+    var a = document.getElementById("map-light"), b = document.getElementById("map-dark");
+    if (a) a.setAttribute("href", uri);
+    if (b) b.setAttribute("href", uri);
+  }
+  if (hasLens) buildDispMap();
+
+  function applyLens() {
+    document.querySelectorAll(".glass").forEach(function (g) {
+      var r = g.getBoundingClientRect();
+      var small = Math.min(r.width, r.height) < 32;
+      var composited = g.hasAttribute("data-composited") ||
+        (getComputedStyle(g).willChange && getComputedStyle(g).willChange !== "auto");
+      g.classList.toggle("lens-ok", !small && !composited);
+      if (g.classList.contains("glass--dark")) g.classList.add("dark"); else g.classList.add("light");
+    });
+  }
+
+  /* ============ 表盘生成（SVG） ============ */
+  function buildDial(hostId, isDark) {
+    var host = document.getElementById(hostId);
+    if (!host) return;
+    var ink = isDark ? "#e8e6de" : "#17161a";
+    var soft = isDark ? "rgba(232,230,222,.5)" : "rgba(22,21,26,.55)";
+    var face = isDark ? "#101318" : "#f4f0e6";
+    var ticks = "", majors = "";
+    var RI = 130, RO = 146, MI = 106, MO = 142;
+    for (var i = 0; i < 60; i++) {
+      var ang = i * 6 * Math.PI / 180;
+      var long = (i % 5 === 0);
+      var r1 = long ? MI : MI + 6, r2 = MO;
+      var x1 = 150 + r1 * Math.sin(ang), y1 = 150 - r1 * Math.cos(ang);
+      var x2 = 150 + r2 * Math.sin(ang), y2 = 150 - r2 * Math.cos(ang);
+      ticks += "<line x1='" + x1.toFixed(1) + "' y1='" + y1.toFixed(1) + "' x2='" + x2.toFixed(1) + "' y2='" + y2.toFixed(1) + "' stroke='" + (long ? ink : soft) + "' stroke-width='" + (long ? 2 : 1) + "'/>";
+      if (i % 5 === 0) {
+        var rm = 88, xn = 150 + rm * Math.sin(ang), yn = 150 - rm * Math.cos(ang);
+        majors += "<text x='" + xn.toFixed(1) + "' y='" + (yn + 5).toFixed(1) + "' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='" + ink + "'>" + (i === 0 ? 12 : i / 5) + "</text>";
+      }
+    }
+    var sub = isDark ? "#101318" : "#ebe7dc";
+    host.innerHTML =
+      "<svg viewBox='0 0 300 300' role='img'>" +
+      "<circle cx='150' cy='150' r='148' fill='" + face + "'/>" +
+      "<circle cx='150' cy='150' r='146' fill='none' stroke='" + ink + "' stroke-opacity='.35' stroke-width='1'/>" +
+      "<circle cx='150' cy='150' r='104' fill='none' stroke='" + ink + "' stroke-opacity='.12' stroke-width='1'/>" +
+      ticks + majors +
+      "<circle cx='218' cy='196' r='40' fill='" + sub + "' stroke='" + ink + "' stroke-opacity='.25'/>" +
+      "<line x1='218' y1='196' x2='218' y2='166' stroke='" + ink + "' stroke-width='1.5'/>" +
+      "<g class='tick-rotate'>" +
+      "<line x1='150' y1='150' x2='150' y2='58' stroke='" + ink + "' stroke-width='3'/>" +
+      "<line x1='150' y1='150' x2='150' y2='76' stroke='" + ink + "' stroke-width='1.6'/>" +
+      "<line x1='150' y1='150' x2='150' y2='48' stroke='" + (isDark ? "#7fd6c2" : "#d94a2a") + "' stroke-width='1.2'/>" +
+      "</g>" +
+      "<circle cx='150' cy='150' r='3.4' fill='" + ink + "'/>" +
+      "<text x='150' y='282' text-anchor='middle' font-family='Menlo,monospace' font-size='8' letter-spacing='2' fill='" + soft + "'>" + (isDark ? "DECK WATCH · NIGHT" : "CHRONOMETER · NO. 07") + "</text>" +
+      "</svg>";
+  }
+  buildDial("dial-light", false);
+  buildDial("dial-dark", true);
+
+  /* ============ 初始化与重采样 ============ */
+  applyLens();
+  adaptAll();
+  var throttle;
+  window.addEventListener("scroll", function () {
+    clearTimeout(throttle);
+    throttle = setTimeout(adaptAll, 150);
+  }, { passive: true });
+  window.addEventListener("resize", function () {
+    clearTimeout(throttle);
+    throttle = setTimeout(function () { applyLens(); adaptAll(); }, 150);
+  });
+  /* 曝光窗口暴露结果供验收脚本读取 */
+  window.__liquidGlass = {
+    hasLens: hasLens,
+    surfaces: Array.prototype.map.call(document.querySelectorAll("[data-glass]"), function (g) {
+      return { cls: g.className, lens: g.classList.contains("lens-ok"), alpha: g.dataset.alpha, density: g.dataset.density, ink: g.dataset.ink || "dark" };
+    })
+  };
+})();
+</script>
+</body>
+</html>
