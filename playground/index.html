@@ -10,21 +10,25 @@
 </head>
 <body>
 <div class="frame" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i></i></div>
 
 <header class="bar">
   <p class="mark">CFW<span>/</span>PLAYGROUND</p>
   <nav>
-    <a href="https://github.com/GHOOOME/creative-frontend-workshop/blob/main/SKILL.md">SKILL&nbsp;↗</a>
+    <a href="#skill">SKILL</a>
+    <a href="#run">RUN</a>
+    <a href="#prompts">PROMPTS</a>
     <a href="https://github.com/GHOOOME/creative-frontend-workshop">GH&nbsp;↗</a>
   </nav>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero reveal">
     <p class="kicker"><span class="dot" aria-hidden="true"></span>CHANNEL&nbsp;03&nbsp;·&nbsp;LIVE FEEDS</p>
     <h1 class="glitch" data-text="PLAYGROUND">PLAYGROUND</h1>
     <div class="hero-row">
-      <p class="sub">三件可交互的前端研究。<br>离线可开，无 WebGL 时退回静帧。</p>
+      <p class="sub">三件可交互的前端研究，也是这个 Agent Skill 的实战样本。<br>离线可开，无 WebGL 时退回静帧。</p>
       <dl class="readout">
         <div><dt>STUDIES</dt><dd>03</dd></div>
         <div><dt>RUNTIME</dt><dd>THREE.JS / WEBGL2</dd></div>
@@ -33,7 +37,7 @@
     </div>
   </section>
 
-  <ol class="channels">
+  <ol class="channels reveal" id="channels">
     <li>
       <a class="channel" href="wulin-3d/index.html">
         <span class="ch">CH.01</span>
@@ -68,14 +72,132 @@
       </a>
     </li>
   </ol>
+
+  <section class="panel reveal" id="skill">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>THE SKILL</p>
+    <h2>把「高级感」翻译成能跑的参数。</h2>
+    <p class="lead">一个 Agent Skill。你描述想要的感觉，它自己去找案例、定参数、写实现，最后按真实浏览器验收。</p>
+    <ul class="cap">
+      <li><b>01</b><span><strong>先扫灵感库</strong>每次开场都查 Codrops、GSAP Showcase 等来源，取一个可验证的机制，不等你点名。</span></li>
+      <li><b>02</b><span><strong>再把感觉变参数</strong>「有生命感」拆成振幅、周期、相位；「浮层要轻」拆成位移、缩放、缓动曲线。</span></li>
+      <li><b>03</b><span><strong>最后按浏览器验收</strong>首帧、长帧、减少动态、无 WebGL、键盘可达，逐项实测而不是口头保证。</span></li>
+    </ul>
+    <div class="cards">
+      <span>案例拆解</span><span>术语表</span><span>感觉到参数</span><span>滚动编排</span><span>GPU 与着色器</span><span>性能与可用性</span>
+    </div>
+  </section>
+
+  <section class="panel reveal" id="run">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>HOW TO RUN</p>
+    <h2>三步行，不需要配置。</h2>
+    <ol class="steps">
+      <li><b>01</b><div><p>装进你的编码 Agent</p><div class="term"><p class="line"><span class="prompt" aria-hidden="true">$</span><code>npx skills add GHOOOME/creative-frontend-workshop</code><span class="caret" aria-hidden="true"></span></p></div></div></li>
+      <li><b>02</b><div><p>用一句话描述你想要的感觉</p><p class="hint">不必知道术语。说「太花」「不够工作流」它也能定位。</p></div></li>
+      <li><b>03</b><div><p>让它自证：要它给出测过的结论</p><p class="hint">哪些浏览器实测、哪些还没验证，它会分开写。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="panel reveal" id="prompts">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>PROMPTS</p>
+    <h2>三种开场，复制就能用。</h2>
+    <div class="prompt-grid">
+      <article class="prompt-card">
+        <p class="tag">说得模糊也没关系</p>
+        <p class="say">用 creative-frontend-workshop，让这个首屏有高级感，但不要花哨。</p>
+        <p class="why">它会先查术语表定位方向，再给参数和实现，不会直接堆特效。</p>
+        <button class="copy" type="button" data-copy="用 creative-frontend-workshop，让这个首屏有高级感，但不要花哨。">复制</button>
+      </article>
+      <article class="prompt-card">
+        <p class="tag">把效果说具体</p>
+        <p class="say">做成赛博朋克监视台：RGB 通道分离只出现在标题，缩略图悬停时才还原成实时画面，减少动态时全部静止。</p>
+        <p class="why">越具体越省返工：它直接落参数，不用猜。</p>
+        <button class="copy" type="button" data-copy="做成赛博朋克监视台：RGB 通道分离只出现在标题，缩略图悬停时才还原成实时画面，减少动态时全部静止。">复制</button>
+      </article>
+      <article class="prompt-card">
+        <p class="tag">把验收写进需求</p>
+        <p class="say">交付前测：1440 和 390 无横向溢出、三张图正常加载、无 WebGL 有回退、Tab 能聚焦每个入口。</p>
+        <p class="why">它会把实测和未验证分开报告，不只说「已完成」。</p>
+        <button class="copy" type="button" data-copy="交付前测：1440 和 390 无横向溢出、三张图正常加载、无 WebGL 有回退、Tab 能聚焦每个入口。">复制</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel reveal" id="library">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>INSIDE THE LIBRARY</p>
+    <h2>它参考这些，然后动手。</h2>
+    <ul class="sources">
+      <li><a href="https://tympanus.net/codrops/">Codrops</a><span>实现拆解与 demo<br><i>取机制，不搬整套构图</i></span></li>
+      <li><a href="https://gsap.com/showcase/">GSAP Showcase</a><span>成品节奏与首帧<br><i>取节奏，不取品牌素材</i></span></li>
+      <li><a href="https://www.ui-skills.com/skills">UI Skills</a><span>同类技能的范围划分<br><i>取结构，不取措辞</i></span></li>
+      <li><a href="https://iconmcp.com/agents">IconMCP</a><span>按语义找图标<br><i>设计时用，不进运行时</i></span></li>
+    </ul>
+  </section>
 </main>
 
 <footer>
-  <div class="term">
-    <p class="line"><span class="prompt" aria-hidden="true">$</span><code>npx skills add GHOOOME/creative-frontend-workshop</code><span class="caret" aria-hidden="true"></span></p>
-    <p class="note">装进你的编码 Agent，它会按这套流程做创意前端。</p>
-  </div>
   <p class="fine">工坊代码 MIT。行星纹理 <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。竹林场景署名拾墨工作室。</p>
+  <p class="fine">RGB 通道分离与扫描线机制参考 <a href="https://codefronts.com/motion/css-glitch-text-effect/">CodeFronts 的 glitch 集合</a>。</p>
 </footer>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// scroll progress
+const bar = document.querySelector('.progress i');
+const onScroll = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// reveal on scroll
+const items = document.querySelectorAll('.reveal');
+if (reduce || !('IntersectionObserver' in window)) {
+  items.forEach((el) => el.classList.add('in'));
+} else {
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+    }
+  }, { rootMargin: '-8% 0px -12% 0px' });
+  items.forEach((el) => io.observe(el));
+}
+
+// pointer glow
+if (!reduce && matchMedia('(pointer: fine)').matches) {
+  const glow = document.querySelector('.cursor-glow');
+  let queued = false, x = 0, y = 0;
+  addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      glow.style.transform = `translate3d(${x - 260}px, ${y - 260}px, 0)`;
+      queued = false;
+    });
+  }, { passive: true });
+  glow.classList.add('on');
+}
+
+// copy prompts
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const text = button.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text; area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(area); area.select();
+      document.execCommand('copy'); area.remove();
+    }
+    button.textContent = '已复制 ✓';
+    button.classList.add('done');
+    setTimeout(() => { button.textContent = '复制'; button.classList.remove('done'); }, 1600);
+  });
+}
+</script>
 </body>
 </html>
