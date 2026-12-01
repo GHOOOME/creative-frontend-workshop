@@ -3,58 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f7f6f2">
-<title>Playground · 前端创意工坊</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060b">
+<title>PLAYGROUND // 前端创意工坊</title>
 <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
-<header class="masthead">
-  <a class="home" href="./">前端创意工坊</a>
-  <a class="ext" href="https://github.com/GHOOOME/creative-frontend-workshop/blob/main/SKILL.md">Agent Skill ↗</a>
+<div class="frame" aria-hidden="true"></div>
+
+<header class="bar">
+  <p class="mark">CFW<span>/</span>PLAYGROUND</p>
+  <nav>
+    <a href="https://github.com/GHOOOME/creative-frontend-workshop/blob/main/SKILL.md">SKILL&nbsp;↗</a>
+    <a href="https://github.com/GHOOOME/creative-frontend-workshop">GH&nbsp;↗</a>
+  </nav>
 </header>
 
 <main>
-  <h1>Playground</h1>
-  <p class="lede">三件可交互的前端研究。都能离线打开，没有 WebGL 时退回静态画面。</p>
+  <section class="hero">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>CHANNEL&nbsp;03&nbsp;·&nbsp;LIVE FEEDS</p>
+    <h1 class="glitch" data-text="PLAYGROUND">PLAYGROUND</h1>
+    <div class="hero-row">
+      <p class="sub">三件可交互的前端研究。<br>离线可开，无 WebGL 时退回静帧。</p>
+      <dl class="readout">
+        <div><dt>STUDIES</dt><dd>03</dd></div>
+        <div><dt>RUNTIME</dt><dd>THREE.JS / WEBGL2</dd></div>
+        <div><dt>WEIGHT</dt><dd>&lt; 1.3 MB</dd></div>
+      </dl>
+    </div>
+  </section>
 
-  <ul class="studies">
+  <ol class="channels">
     <li>
-      <a class="study" href="wulin-3d/index.html">
-        <img src="thumb-wulin.webp" alt="雾中竹林，雪径通向远处亮灯的客栈" width="720" height="450" loading="lazy" decoding="async">
-        <div class="text">
-          <h2>千山暮雪 · 入林<span class="arrow" aria-hidden="true">↗</span></h2>
-          <p>滚动驱动第一人称行走：镜头沿曲线前进，七百多株竹子一次绘制，风与让路都在顶点着色器里完成。</p>
-          <p class="tech">Three.js · 顶点着色器 · 实例化</p>
-        </div>
+      <a class="channel" href="wulin-3d/index.html">
+        <span class="ch">CH.01</span>
+        <span class="shot"><img src="thumb-wulin.webp" alt="雾中竹林，雪径通向远处亮灯的客栈" width="720" height="450" loading="lazy" decoding="async"><span class="scan" aria-hidden="true"></span></span>
+        <span class="body">
+          <strong>千山暮雪 · 入林</strong>
+          <span class="desc">滚动驱动第一人称行走：镜头沿曲线前进，七百多株竹子一次绘制，风与让路都在顶点着色器里完成。</span>
+          <span class="meta"><span class="tech">THREE.JS&nbsp;/&nbsp;实例化&nbsp;/&nbsp;顶点着色器</span><span class="go">ENTER&nbsp;↗</span></span>
+        </span>
       </a>
     </li>
     <li>
-      <a class="study" href="cosmic-drift/cosmic-drift.html">
-        <img src="thumb-cosmic.webp" alt="深空中的地球、火星、月球、木星与土星" width="720" height="450" loading="lazy" decoding="async">
-        <div class="text">
-          <h2>宇宙漫游 · Cosmic Atlas<span class="arrow" aria-hidden="true">↗</span></h2>
-          <p>拖拽改航向，滚轮沿航线飞行；靠近天体自动靠泊，下一次滚动才离站，避免惯性一闪而过。</p>
-          <p class="tech">Canvas 2D 星场 · WebGL2 行星 · 离线纹理</p>
-        </div>
+      <a class="channel" href="cosmic-drift/cosmic-drift.html">
+        <span class="ch">CH.02</span>
+        <span class="shot"><img src="thumb-cosmic.webp" alt="深空中的地球、火星、月球、木星与土星" width="720" height="450" loading="lazy" decoding="async"><span class="scan" aria-hidden="true"></span></span>
+        <span class="body">
+          <strong>宇宙漫游 · Cosmic Atlas</strong>
+          <span class="desc">拖拽改航向，滚轮沿航线飞行；靠近天体自动靠泊，下一次滚动才离站，避免惯性一闪而过。</span>
+          <span class="meta"><span class="tech">CANVAS 2D&nbsp;/&nbsp;WEBGL2&nbsp;/&nbsp;离线纹理</span><span class="go">ENTER&nbsp;↗</span></span>
+        </span>
       </a>
     </li>
     <li>
-      <a class="study" href="../living-particles.html?lang=zh-CN">
-        <img src="thumb-particles.webp" alt="深色画布上带软边的呼吸粒子" width="720" height="450" loading="lazy" decoding="async">
-        <div class="text">
-          <h2>呼吸粒子<span class="arrow" aria-hidden="true">↗</span></h2>
-          <p>把「有生命感」变成可调参数：振幅 0.05 归一化坐标、周期 4.5 秒、每个粒子固定相位差。</p>
-          <p class="tech">WebGL2 · 参数化 · 静态回退</p>
-        </div>
+      <a class="channel" href="../living-particles.html?lang=zh-CN">
+        <span class="ch">CH.03</span>
+        <span class="shot"><img src="thumb-particles.webp" alt="深色画布上带软边的呼吸粒子" width="720" height="377" loading="lazy" decoding="async"><span class="scan" aria-hidden="true"></span></span>
+        <span class="body">
+          <strong>呼吸粒子</strong>
+          <span class="desc">把「有生命感」变成可调参数：振幅 0.05 归一化坐标、周期 4.5 秒、每个粒子固定相位差。</span>
+          <span class="meta"><span class="tech">WEBGL2&nbsp;/&nbsp;参数化&nbsp;/&nbsp;静态回退</span><span class="go">ENTER&nbsp;↗</span></span>
+        </span>
       </a>
     </li>
-  </ul>
+  </ol>
 </main>
 
 <footer>
-  <p>用 <code>npx skills add GHOOOME/creative-frontend-workshop</code> 装进你的编码 Agent。</p>
-  <p class="fine">工坊代码 MIT。行星纹理 <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。竹林场景署名拾墨工作室。</p>
+  <div class="term">
+    <p class="line"><span class="prompt" aria-hidden="true">$</span><code>npx skills add GHOOOME/creative-frontend-workshop</code><span class="caret" aria-hidden="true"></span></p>
+    <p class="note">装进你的编码 Agent，它会按这套流程做创意前端。</p>
+  </div>
+  <p class="fine">工坊代码 MIT。行星纹理 <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。竹林场景署名拾墨工作室。</p>
 </footer>
 </body>
 </html>
