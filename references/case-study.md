@@ -6,6 +6,17 @@
 
 **复用卡模板**：来源与授权｜用户为什么需要这个效果｜首帧、关键帧、停下来时的构图｜方向、节奏、前后景关系｜输入与映射参数｜代码机制与资源开销｜何时不该迁移｜降级与验收。只抽一个可独立验证的机制；保留原页面的视觉层级。比如奢侈品页的慢揭幕可以迁移到详情介绍，但不适用于每次打开的业务菜单。
 
+## 灵感库
+
+定方向之前先扫一遍。从一个来源取一个机制，不要每个来源都搬一套布局。
+
+| 来源 | 取什么 | 不要取什么 |
+| --- | --- | --- |
+| [Codrops](https://tympanus.net/codrops/)（hub、标签、play） | 具体效果的实现拆解和可运行 demo，比如 glitch、滚动、字形 | demo 的整套构图；机制要按宿主页面改造 |
+| [GSAP Showcase](https://gsap.com/showcase/) | 成品网站的节奏、首帧构图和段落呼吸 | 品牌素材、字体、照抄的标记 |
+| [UI Skills](https://www.ui-skills.com/skills) | 同类技能怎么划定范围：什么放 SKILL.md、什么拆成参考卡 | 别人的措辞和分类体系 |
+| [IconMCP](https://iconmcp.com/agents) | 项目图标库缺概念时，按语义找图标 | 运行时依赖；审查过的 SVG 存本地 |
+
 ## 已拆解的两张卡
 
 - [Bruno Simon：Three.js Scroll](https://tympanus.net/codrops/2022/01/05/crafting-scroll-based-animations-in-three-js/)：HTML 保持原生滚动，背景相机跟随滚动，指针视差叠加在独立相机组上，段落切换另触发动作。移植时先做图文静态基线；滚动进度驱动相机，指针只加小偏移。可先用 CSS 验证同样的前后景速度差；不要照搬文章里的旧版库接口。
