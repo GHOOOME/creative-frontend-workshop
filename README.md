@@ -41,6 +41,7 @@ Cosmic Atlas uses resized and compressed [Solar System Scope textures](https://w
 | [GPU and shaders](references/gpu.en.md) | GLSL, particles, glyphs, resource budgets, and fallback |
 | [Performance and usability](references/verification.en.md) | First frames, frame time, memory, compatibility, and accessibility |
 | [Choosing a library](references/libraries.en.md) | PixiJS, Phaser, KAPLAY, LittleJS, GSAP, Lenis — when to take each and when to stay dependency-free |
+| [Liquid glass](references/liquid-glass.en.md) | A six-layer thick-glass material: rim lens, adaptive tint, ink blending, browser fallbacks |
 | [Concepts and forms](references/concepts.en.md) | Pick the page's metaphor first: world-as-page, docking, cinematic scroll, console — then style it |
 | [Living Particles](examples/living-particles.html?lang=en) | A dependency-free WebGL2 example with a static fallback. Open locally in a browser. |
 

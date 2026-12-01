@@ -18,6 +18,7 @@
 | 呼吸、重量、过渡与中断 | [感觉到参数](motion-translation.md) |
 | 视觉滚动、pin、scrub、React 清理 | [滚动编排](scroll.md) |
 | GLSL、粒子、字形采样、画质降级 | [GPU 与着色器](gpu.md) |
+| 玻璃、毛玻璃、液态玻璃材质 | [液态玻璃](liquid-glass.md) |
 | 挑渲染、游戏、动效或物理库 | [选库](libraries.md) |
 | 首帧、帧时间、内存、兼容性和验收 | [性能与可用性](verification.md) |
 

@@ -23,6 +23,7 @@ Follow the user's requested language or the language of the conversation. For Ch
 | Breathing, weight, precision, transitions, and interruption | [From intent to parameters](references/motion-translation.en.md) |
 | Scroll, pin, scrub, and React cleanup | [Scroll choreography](references/scroll.en.md) |
 | GLSL, particles, glyph sampling, and quality tiers | [GPU and shaders](references/gpu.en.md) |
+| Glass, frosted or liquid glass materials | [Liquid glass](references/liquid-glass.en.md) |
 | Pick a rendering, game, motion, or physics library | [Choosing a library](references/libraries.en.md) |
 | First frame, frame time, memory, compatibility, and acceptance | [Performance and usability](references/verification.en.md) |
 
