@@ -35,7 +35,7 @@
 
 ## 浏览器与性能边界
 
-- **只有 Chromium 支持 `backdrop-filter: url(#filter)`**；用 `CSS.supports('backdrop-filter','url(#a)')` 检测，Firefox 会解析但不绘制，必须回退纯 CSS 玻璃。
+- **只有 Chromium 支持 `backdrop-filter: url(#filter)`**。不能只信 `CSS.supports('backdrop-filter','url(#a)')`：Firefox 和 WebKit 也返回 true，但 Firefox 解析不绘制、Safari 根本不支持 `url()` 玻璃。必须再加引擎判断（Gecko、或不带 Chrome/Edge/Opera 的 WebKit → 纯 CSS 回退）。已在 MĒRIDIAN 液态玻璃构建中实测。
 - 位移图要先解码再让表面指向滤镜，否则没有模糊；每个滤镜独立 id 和 `<svg>`；同一半径/边宽只建一次图，resize 只移动不重建。
 - **跳过** 32px 以下的表面，以及有 `will-change`/独立合成层的表面（菜单、动画面板）——Chrome 会画贴图而不是弯曲的背景。
 - 背景不可读（视频流、跨域）时，用主题 ink + 浓着色兜底。

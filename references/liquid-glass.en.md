@@ -35,7 +35,7 @@ Lens: rim width 44px (`min(44px, short side / 3.5)`, never under 4px); a point a
 
 ## Browser and performance edges
 
-- **Only Chromium renders `backdrop-filter: url(#filter)`.** Detect with `CSS.supports('backdrop-filter','url(#a)')`; Firefox parses it and draws nothing, so fall back to CSS-only glass there.
+- **Only Chromium renders `backdrop-filter: url(#filter)`.** Do not trust `CSS.supports('backdrop-filter','url(#a)')` alone: Firefox and WebKit also return true, but Firefox parses without drawing and Safari does not support `url()` glass at all. Combine it with an engine check (Gecko or WebKit without Chrome/Edge/Opera → CSS-only fallback). Verified in the MĒRIDIAN liquid glass build.
 - Wait for the map image to decode before pointing a surface at the filter; give every filter a unique id and `<svg>`; build maps once per radius/rim width, and move (not rebuild) them on resize.
 - **Skip** surfaces under 32px and surfaces with `will-change` or their own compositing layer (menus, animated panels), where Chrome draws the map instead of the bent backdrop.
 - If the background is unreadable (live video, cross-origin), use the theme ink and the dense tint.
