@@ -40,7 +40,8 @@ Cosmic Atlas uses resized and compressed [Solar System Scope textures](https://w
 | [Scroll choreography](references/scroll.en.md) | Native scroll, pinning, scrubbing, and cleanup |
 | [GPU and shaders](references/gpu.en.md) | GLSL, particles, glyphs, resource budgets, and fallback |
 | [Performance and usability](references/verification.en.md) | First frames, frame time, memory, compatibility, and accessibility |
-| [选库](references/libraries.md) | PixiJS、Phaser、KAPLAY、LittleJS、GSAP、Lenis——各自该用与不该用的时刻 |
+| [Choosing a library](references/libraries.en.md) | PixiJS, Phaser, KAPLAY, LittleJS, GSAP, Lenis — when to take each and when to stay dependency-free |
+| [Concepts and forms](references/concepts.en.md) | Pick the page's metaphor first: world-as-page, docking, cinematic scroll, console — then style it |
 | [Living Particles](examples/living-particles.html?lang=en) | A dependency-free WebGL2 example with a static fallback. Open locally in a browser. |
 
 Start with the simplest technique that serves the experience. Give every parameter a unit and a reference frame. Keep content and controls usable without motion or WebGL, and report what was actually measured separately from what is still unverified.

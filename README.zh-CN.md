@@ -41,6 +41,7 @@ npx skills add GHOOOME/creative-frontend-workshop --skill creative-frontend-work
 | [GPU 与着色器](references/gpu.md) | GLSL、粒子、字形、资源预算与降级 |
 | [性能与可用性](references/verification.md) | 首帧、帧时间、内存、兼容性和可访问性 |
 | [选库](references/libraries.md) | PixiJS、Phaser、KAPLAY、LittleJS、GSAP、Lenis——各自该用与不该用的时刻 |
+| [创意形态](references/concepts.md) | 先定页面隐喻：世界即页面、靠泊、电影式滚动、监视台——再定样式 |
 | [呼吸粒子](examples/living-particles.html?lang=zh-CN) | 无依赖的 WebGL2 示例，支持静态回退，可在浏览器离线打开 |
 
 先选满足目标的最小技术。参数带单位和参考基准。关闭动效或 WebGL 后，内容及控件仍可用。验收时区分实际测量和未验证的假设。
