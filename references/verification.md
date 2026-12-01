@@ -14,4 +14,10 @@
 
 交付前用适当方式证明非空有效帧，检查暂停与恢复不会从休眠时间跳播。浏览器实测、实验室数据和目标环境的假设分别报告。
 
+## 来自真实构建的教训（实测，不是推测）
+
+1. **降帧不等于减少 rAF 回调。** 正确的空转降帧是「循环保持 60Hz 以便输入秒回，只跳过绘制」，所以数 `requestAnimationFrame` 回调证明不了任何东西。要测绘制工作量：包装 `CanvasRenderingContext2D.fillRect`（或数 `renderer.render` 调用），对比活跃与空转。实测（像素世界）：fillRect 每 2 秒 26,880 → 13,664，而 rAF 一直是 60Hz。
+2. **无头 Chromium 用软件渲染 WebGL。** 没有 GPU 时 SwiftShader 会把真实帧率压得很低（重场景实测约 15 rAF/2s），所以无头帧率数字不代表真实 GPU 负载。无头帧率只用于断言暂停/恢复（隐藏时归零），实机测量仍需声明未做。
+3. **验收子 agent 的交付时，检查它的测试有没有测对量。** 报告写「空转 60→30fps」可能数的是 rAF 回调；报告写「纹理已验证」可能是带着 `--allow-file-access-from-files` 跑的，把真实的离线损坏藏了起来。先想清楚改动本该减少什么，再据此选探针。
+
 [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) · [Chrome DevTools Performance](https://developer.chrome.com/docs/devtools/performance/) · [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)

@@ -14,4 +14,10 @@ Measure a readable static baseline, then repeat with the effect enabled. Record 
 
 Prove that a useful, nonblank frame was rendered. Verify pause and resume do not advance by time spent sleeping. Report browser observations, lab measurements, and assumptions separately.
 
+## Lessons from real builds (measured, not assumed)
+
+1. **A frame-rate cap does not reduce rAF callbacks.** The correct idle-cap keeps the loop at 60 Hz so input resumes instantly and skips only the draw work. Counting `requestAnimationFrame` callbacks therefore proves nothing about the cap. Measure drawing work instead: wrap `CanvasRenderingContext2D.fillRect` (or count `renderer.render` calls) and compare active vs idle. Verified on the Pixel World exhibit: fills per 2 s went 26,880 → 13,664 while rAF stayed at 60 Hz.
+2. **Headless Chromium software-renders WebGL.** With no GPU, SwiftShader throttles real frame rates (e.g. ~15 rAF/2 s on a heavy scene), so fps numbers from headless runs say nothing about real GPU load. Use headless fps only to assert pause/resume (0 when hidden), and state that device measurements are still required.
+3. **When reviewing delegated work, check whether the test probed the right quantity.** A report claiming "idle 60→30 fps" can be measuring rAF callbacks; a report claiming "textures verified" can have run with `--allow-file-access-from-files`, hiding a real offline breakage. Re-derive the probe from what the change is supposed to reduce.
+
 [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) · [Chrome DevTools Performance](https://developer.chrome.com/docs/devtools/performance/) · [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
