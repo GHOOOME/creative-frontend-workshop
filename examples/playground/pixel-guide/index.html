@@ -182,6 +182,8 @@ function stateOut(){return {x:Math.round(state.x),y:Math.round(state.y),vy:Math.
 
 /* ---------- 输入 ---------- */
 var keys={left:false,right:false,fly:false};
+var lastInput=0;
+function touchInput(){ lastInput=performance.now(); }
 function nudge(dx){ state.x=clamp(state.x+dx, 14, WORLD_W-14); }
 function dirOf(){ return (keys.right||state.holdRight?1:0)-(keys.left||state.holdLeft?1:0) }
 function jump(){ if(state.grounded){ state.vy=-JUMP; state.grounded=false; } }
@@ -191,6 +193,7 @@ function setKey(k,on){
   else if(k==='fly'){ keys.fly=on; if(on)jump(); }
 }
 window.addEventListener('keydown',function(e){
+  touchInput();
   var k=e.key;
   if(k==='Escape'){ skip(); e.preventDefault(); return; }
   if(k==='ArrowLeft'||k==='a'||k==='A'){ if(!e.repeat)setKey('left',true); if(k.indexOf('Arrow')===0)e.preventDefault(); }
@@ -206,13 +209,14 @@ window.addEventListener('keyup',function(e){
 /* 滚轮不滚文档，只影响角色的意图 */
 window.addEventListener('wheel',function(e){
   if(state.skipped)return;
+  touchInput();
   e.preventDefault();
   state.vy=clamp(state.vy+(e.deltaY>0? -260 : 320), -900, 900);
   if(e.deltaY>0)state.grounded=false;
 },{passive:false});
 /* 触屏 */
 function bindPad(btn,type){
-  function on(ev){ ev.preventDefault(); if(type==='left')setKey('left',true); if(type==='right')setKey('right',true); if(type==='fly')setKey('fly',true); btn.classList.add('hold'); }
+  function on(ev){ touchInput(); ev.preventDefault(); if(type==='left')setKey('left',true); if(type==='right')setKey('right',true); if(type==='fly')setKey('fly',true); btn.classList.add('hold'); }
   function off(){ if(type==='left')setKey('left',false); if(type==='right')setKey('right',false); if(type==='fly')setKey('fly',false); btn.classList.remove('hold'); }
   btn.addEventListener('pointerdown',on); btn.addEventListener('pointerup',off); btn.addEventListener('pointercancel',off); btn.addEventListener('pointerleave',off);
   btn.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();on(e);}});
@@ -522,9 +526,12 @@ function syncDOM(){
 
 /* ---------- 循环 ---------- */
 var raf=0,last=0,hidden=false;
+var IDLE_MS=4000, IDLE_FRAME_MS=32; /* ~30 fps: draw every ~2nd 60Hz frame */
 function loop(now){
   raf=requestAnimationFrame(loop);
   if(hidden||state.skipped){last=now;return}
+  var idle=(now-lastInput>=IDLE_MS)&&state.vx===0&&state.grounded&&!state.chute;
+  if(idle&&last&&now-last<IDLE_FRAME_MS)return;
   if(last){var dt=Math.min((now-last)/1000,0.05);state.idleT+=dt;step(dt)}
   last=now;
   drawWorld();syncDOM();
