@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>千山暮雪 · 入林 — 3D 序章</title>
+<meta name="description" content="《千山暮雪》3D 序章：附着在侠客的第一人称视角，拨开竹林，走到有灯的地方。">
+<meta name="theme-color" content="#14120d">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23A4342A'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%23F4EEE2' font-family='Songti SC,serif'%3E%E9%9B%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="scrim" data-scrim aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="blink" data-blink aria-hidden="true"></div>
+
+<header class="topbar" data-topbar>
+  <a class="brand" href="#top">
+    <span class="brand-seal" aria-hidden="true">拾</span>
+    <span class="brand-name">千山暮雪</span>
+  </a>
+  <p class="topbar-chapter">序章 · 入林</p>
+  <button class="btn btn--ghost topbar-cta" type="button" data-skip>预约</button>
+</header>
+
+<main id="top">
+  <!-- 卷首 -->
+  <section class="panel panel--hero" data-range="-0.2,0.10" aria-labelledby="t1">
+    <div class="panel-inner">
+      <p class="eyebrow">拾墨工作室 · 单机武侠 RPG</p>
+      <div class="hero-row">
+        <h1 class="hero-title" id="t1">
+          <span>千</span><span>山</span><span>暮</span><span>雪</span>
+        </h1>
+        <span class="hero-seal" aria-hidden="true">拾墨</span>
+      </div>
+      <p class="hero-tagline">推开竹林，往有灯的地方走。</p>
+      <p class="hero-hint"><i aria-hidden="true"></i>向下滚动 · 前行</p>
+    </div>
+  </section>
+
+  <!-- 竹林 -->
+  <section class="panel panel--scene panel--left" data-range="0.20,0.47" aria-labelledby="t2">
+    <div class="panel-inner">
+      <p class="eyebrow">一 &nbsp;·&nbsp; 竹林</p>
+      <h2 class="big" id="t2">竹深<br>不知处</h2>
+      <p class="note">风从北边来，带着酒气。<br>有人说，走七里，有灯。</p>
+    </div>
+  </section>
+
+  <!-- 山道 -->
+  <section class="panel panel--scene panel--left" data-range="0.53,0.78" aria-labelledby="t3">
+    <div class="panel-inner">
+      <p class="eyebrow">二 &nbsp;·&nbsp; 山道</p>
+      <h2 class="big" id="t3">有人<br>在等你</h2>
+      <p class="note">雪落在领口里，脚下是别人的旧路。<br>你握了握刀柄，没有拔。</p>
+    </div>
+  </section>
+
+  <!-- 客栈 -->
+  <section class="panel panel--scene panel--left" id="inn" data-range="0.84,1.4" aria-labelledby="t4">
+    <div class="panel-inner">
+      <p class="eyebrow">三 &nbsp;·&nbsp; 客栈</p>
+      <h2 class="big" id="t4">风雪<br>夜归人</h2>
+      <p class="note">推门，酒还温着。<br>这一夜，江湖会少一个人。</p>
+      <p class="release">2027 年春 &nbsp;·&nbsp; PC / PS5 / XSX</p>
+      <div class="actions">
+        <button class="btn btn--solid" type="button" data-book>加入预约名单</button>
+        <a class="btn btn--ghost" href="#top">回到卷首</a>
+      </div>
+      <p class="fineprint" data-book-note>本页为 3D 原型 · 场景与文案仅为概念演示</p>
+    </div>
+  </section>
+</main>
+
+<aside class="rail" data-rail aria-hidden="true">
+  <span class="rail-label" data-rail-label>卷首</span>
+  <span class="rail-track"><i class="rail-fill"></i><i class="rail-dot"></i></span>
+</aside>
+
+<div class="loader" data-loader><span>入林</span><i></i></div>
+<div class="track" aria-hidden="true"></div>
+
+<noscript>
+  <style>
+    .panel { position: static !important; visibility: visible !important; opacity: 1 !important; transform: none !important; padding: 12vh 24px; }
+    .panel--hero { min-height: 100vh; }
+    .scrim, .loader, .rail { display: none !important; }
+    .track { display: none; }
+    #scene { display: none; }
+    body { background: #14120d; }
+  </style>
+</noscript>
+
+<script src="assets/scene.js"></script>
+</body>
+</html>

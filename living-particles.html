@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Particles</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 15px system-ui, sans-serif; color: #ecefe9; background: #151917 }
+main { max-width: 920px; padding: 32px 20px; margin: auto }
+h1 { font-size: 24px; margin: 0 0 16px }
+.languages { display: flex; gap: 12px; margin-bottom: 12px }
+.languages a { color: #b9c9bf }
+.languages a[aria-current="page"] { color: #ecefe9; font-weight: 600 }
+.languages a:focus-visible { outline: 2px solid #77e4b1; outline-offset: 3px }
+.stage { position: relative; height: min(55vh, 460px); min-height: 180px; background: #1c211f; overflow: hidden }
+.stage canvas, .stage svg { width: 100%; height: 100%; position: absolute; inset: 0 }
+.stage[data-ready] svg { display: none }
+button { margin-top: 12px; padding: 8px 14px; font: inherit; color: inherit; background: #293630; border: 1px solid #789385; border-radius: 6px }
+button:focus-visible { outline: 2px solid #77e4b1; outline-offset: 3px }
+</style>
+<main>
+<nav class="languages" aria-label="Language">
+  <a href="?lang=en" lang="en" hreflang="en" data-lang="en" aria-current="page">English</a>
+  <a href="?lang=zh-CN" lang="zh-CN" hreflang="zh-CN" data-lang="zh-CN">简体中文</a>
+</nav>
+<h1>Living Particles</h1>
+<div class="stage" aria-hidden="true">
+  <svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet"><path d="M77 165Q160 66 258 173T436 173T564 155M92 183Q164 97 258 192T436 193T548 175" fill="none" stroke="#77e4b1" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/></svg>
+  <canvas hidden></canvas>
+</div>
+<button class="playback" type="button" hidden>Pause</button>
+</main>
+<script>
+const language = new URL(location.href).searchParams.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+const copy = language === 'zh-CN'
+  ? { title: '呼吸粒子', pause: '暂停', play: '播放', language: '语言' }
+  : { title: 'Living Particles', pause: 'Pause', play: 'Play', language: 'Language' };
+document.documentElement.lang = language;
+document.title = copy.title;
+document.querySelector('h1').textContent = copy.title;
+document.querySelector('.languages').setAttribute('aria-label', copy.language);
+for (const link of document.querySelectorAll('.languages a')) {
+  if (link.dataset.lang === language) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+}
+const stage = document.querySelector('.stage');
+const canvas = stage.querySelector('canvas');
+const button = document.querySelector('.playback');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const gl = canvas.getContext('webgl2', { alpha: false, depth: false, antialias: false });
+
+if (gl) {
+  try { mount(gl); } catch (error) { console.warn('Particle fallback:', error.message); }
+}
+
+function mount(gl) {
+  const vertex = `#version 300 es
+    uniform float uTime;
+    uniform float uAspect;
+    uniform float uDpr;
+    in vec3 aSeed;
+    out float vMix;
+    void main() {
+      float x = aSeed.x * 2.0 - 1.0;
+      float band = aSeed.y;
+      float phase = aSeed.z;
+      float y = 0.26 * sin(x * 4.5 + band * 1.5) + (band - 0.5) * 0.48;
+      y += 0.05 * sin(6.2831853 * uTime / 4.5 + x * 3.0 + phase);
+      if (uAspect > 2.0) x *= 2.0 / uAspect;
+      gl_Position = vec4(x * 0.93, y, 0, 1);
+      gl_PointSize = (1.6 + 2.0 * band) * uDpr;
+      vMix = band;
+    }`;
+  const fragment = `#version 300 es
+    precision mediump float;
+    in float vMix;
+    out vec4 color;
+    void main() {
+      float r = length(gl_PointCoord * 2.0 - 1.0);
+      float mask = 1.0 - smoothstep(0.2, 1.0, r);
+      vec3 tint = mix(vec3(0.18, 0.74, 0.55), vec3(1.0, 0.7, 0.34), vMix);
+      color = vec4(tint, mask * 0.72);
+    }`;
+  const program = gl.createProgram();
+  const shaders = [];
+  try {
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      const shader = gl.createShader(type);
+      shaders.push(shader);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  } catch (error) {
+    gl.deleteProgram(program);
+    throw error;
+  } finally { for (const shader of shaders) gl.deleteShader(shader); }
+  const count = 1200;
+  const seeds = new Float32Array(count * 3);
+  let seed = 91;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < count; i++) seeds.set([random(), random(), random() * 1.1], i * 3);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  gl.useProgram(program);
+  const position = gl.getAttribLocation(program, 'aSeed');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
+  const time = gl.getUniformLocation(program, 'uTime');
+  const aspect = gl.getUniformLocation(program, 'uAspect');
+  const ratio = gl.getUniformLocation(program, 'uDpr');
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0.11, 0.13, 0.12, 1);
+  let frame = 0, elapsed = 0, previous = null, visible = false, paused = false, stopped = false;
+  const draw = () => {
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(time, elapsed);
+    gl.drawArrays(gl.POINTS, 0, count);
+  };
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.max(1, Math.round(stage.clientWidth * dpr));
+    const h = Math.max(1, Math.round(stage.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform1f(aspect, w / h);
+    gl.uniform1f(ratio, dpr);
+    if (!document.hidden) draw();
+  }
+  function tick(now) {
+    if (previous !== null) elapsed += Math.min(50, now - previous) / 1000;
+    previous = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    previous = null;
+    button.hidden = reduced.matches || stopped;
+    button.textContent = paused ? copy.play : copy.pause;
+    if (!stopped && visible && !document.hidden && !reduced.matches && !paused) frame = requestAnimationFrame(tick);
+  }
+  const toggle = () => { paused = !paused; sync(); };
+  const size = new ResizeObserver(resize);
+  const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+  function dispose() {
+    if (stopped) return;
+    stopped = true;
+    sync(); size.disconnect(); view.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    reduced.removeEventListener('change', sync);
+    button.removeEventListener('click', toggle);
+    window.removeEventListener('pagehide', onHide);
+    canvas.removeEventListener('webglcontextlost', dispose);
+    gl.deleteBuffer(buffer); gl.deleteProgram(program);
+    canvas.hidden = true;
+    delete stage.dataset.ready;
+  }
+  function onHide(event) { if (!event.persisted) dispose(); }
+  canvas.hidden = false;
+  resize();
+  stage.dataset.ready = '';
+  size.observe(stage); view.observe(stage);
+  button.addEventListener('click', toggle);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  window.addEventListener('pagehide', onHide);
+  canvas.addEventListener('webglcontextlost', dispose, { once: true });
+  sync();
+}
+</script>
+</html>
